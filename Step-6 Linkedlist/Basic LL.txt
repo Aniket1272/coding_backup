@@ -1,0 +1,366 @@
+//BASIC OF LINKED LIST:
+
+//INSERTION AND TRAVERSING
+#include<bits/stdc++.h>
+using namespace std;
+
+//For Node Creation 
+class node{
+    public:
+    int data;
+    node* next;
+
+    node(int val){
+        data = val;
+        next = NULL;
+    }
+};
+
+void insertAtTail(node* &head, int val){
+    //whenever class obj is created its constructor is called
+    //so node will be created
+    node* n = new node(val);
+
+    //check if linkedlist is empty
+    //if yes then assign the new node as first node
+    if(head == NULL){       //or we can write -> while(!head)
+        head = n;
+        return;
+    }
+
+    //creating pointer for traversing
+    node* temp = head;
+    //traversing till last node
+    while(temp->next != NULL){      //or we can write -> while(temp->next)
+        temp = temp->next;
+    }
+    //at last node we'll add new node
+    temp->next = n;
+}
+
+void insertAtHead(node* &head, int val){
+    node* n = new node(val);
+    if(head == NULL){       //or we can write -> while(!head)
+        head = n;
+        return;
+    }
+    //new node's link will point to the head and head will assign to the new node
+    n->next = head;
+    head = n;
+}
+
+void displayList(node* head){
+    node* temp = head;
+    while(temp != NULL){        //or we can write -> while(temp) is same
+        cout << temp->data <<"->";
+        temp = temp->next;
+    } 
+    cout << "NULL" << endl;
+}
+
+int main(){
+    int n;
+    cin >> n;
+    node* head = NULL;
+    while(n--){
+        int i;
+        cin >> i;
+        insertAtTail(head, i);
+    }
+    displayList(head);
+    insertAtHead(head, 0);
+    displayList(head);
+    return 0;
+}
+
+
+//NOTE:
+
+--> NEGATION CONDITIONS:
+1> IF WE WANT TO CHECK THAT'S THE POINTER IS NOT NULL THEN WE CAN WRITE AS BELOW:
+    while(head)
+
+EXPLAIN:    
+--> if head is not null then definately it will go through the loop/condition and when it'll
+    null then condition become false
+
+
+2> IF WE WANT TO CHECK THAT'S THE POINTER IS NULL THEN WE CAN WRITE AS BELOW:
+    while(!head)   
+
+EXPLAIN:    
+--> if head is null then definately it will go through the loop/condition and when it'll
+    not null then condition becomes false
+
+
+//ARRAY TO LINKED LIST:
+Node* constructLL(vector<int>& arr){
+    //first node created (head)
+    Node* head = new Node(arr[0]);
+
+    if(arr.size() == 1)
+        return head;
+
+    //pointer
+    Node* temp = head;
+
+    //creation from the second node
+    for(int i = 1; i < arr.size(); i++){
+        //node creation
+        Node* n = new Node(arr[i]);
+        //link the new node with prev. node
+        temp->next = n;
+        //move forward
+        temp = temp->next;
+    }
+    return head;
+}
+
+//LENGTH OF LINKED LIST:
+int getCount(Node* head){
+    int count = 0;
+    Node* temp = head;      //extra pointer is not necessary but it's good practice
+    while(temp){
+        temp = temp->next;
+        count++;
+    }
+    return count;
+}
+
+//SEARCH IN LINKED LIST:
+bool searchKey(int n, Node* head, int key){
+    Node* temp = head;
+    while(temp)
+    {
+        if(temp->data == key)
+            return true;
+        temp = temp->next;    
+    }
+    return false;
+}
+
+//NOTE: FOR bool
+NON-ZERO VALUES = true
+ZERO VALUE = false
+
+//DELETION:
+//DELETE FIRST ELEMENT
+node* deleteHead(node* head){
+    if(!head)
+        return head;
+
+    node* temp = head;
+    head = head->next;
+    delete temp;
+    return head;   
+}
+
+//DELETE LAST ELEMENT
+node* deleteLast(node* head){
+    if(!head || !head->next)
+        return nullptr;
+
+    node* temp = head;
+    while(temp->next->next){
+        temp = temp->next;
+    }
+    free(temp->next);   //finish the last element 
+    temp->next = nullptr; //make second last element's link as null
+    return head;
+}
+
+//DELETE KTH ELEMENT
+node* deleteK(node* head, int k){
+    if(!head)
+        return head;
+
+    if(k==1){
+        node* temp = head;
+        head = head->next;
+        free(temp);
+        return head;
+    }
+    int cnt = 0;
+    node* temp = head;
+    node* prev = nullptr;
+    while(temp){
+        cnt++;
+        if(cnt == k){
+            prev->next = temp->next;
+            free(temp);
+            break;
+        }
+        prev = temp;
+        temp = temp->next;
+    }
+    return head;
+}
+
+//DELETE BY VALUE
+node* deleteVal(node* head, int val){
+    if(!head)
+        return head;
+    if(head->data == val){
+        node* temp = head;
+        head = head->next;
+        free(temp);
+        return head;
+    }
+    node*temp = head;
+    node* prev = nullptr;
+    while(temp){
+        if(temp->data == val){
+            prev->next = temp->next;
+            free(temp);
+            break;
+        }
+        prev = temp;
+        temp = temp->next;
+    }  
+    return head;  
+}
+
+
+//INSERTION
+//INSERT AT HEAD
+node* insertHead(node* head, int val){
+        node* n = new node(val);
+        n->next = head;
+        head = n;
+        return head;    
+}
+
+//INSERT AT THE END
+node* insertLast(node* head, int val){
+    if(!head){
+        node* n = new node(val);
+        n = head;
+        return head;
+    }
+        
+    node* temp = head;
+    while(temp->next){
+        temp = temp->next;
+    }    
+    node* n = new node(val);
+    temp->next = n;
+    return head;
+}
+
+INSERT AT THE K POSITION
+node* insertK(node* head, int k, int val){
+    if(!head){
+        if(k==1)
+            return new node(val);
+        else
+            return head;    
+    }
+    if(k==1){
+        node* n = new node(val);
+        n = head;
+        return head;
+    }
+    
+    int cnt = 0;
+    node* temp = head;
+
+    while(temp->next){
+        cnt++;
+        if(cnt == (k-1)){
+            node* n = new node(val, temp->next);
+            temp->next = n;
+            break;
+        }
+        temp = temp->next;
+    }
+    return head;
+}
+
+//INSERT BEFORE VALUE  
+node* insertBeforeVal(node* head, int val, int newVal){
+    if(!head){
+        node* n = new node(newVal);
+        n = head;
+        return head;
+    }
+        
+
+    if(head->data == val){
+        node* n = new node(newVal);
+        n = head;
+        return head;
+    }    
+    node* temp = head;
+    while(temp){
+        if(temp->next->data == val){
+            node* n = new node(newVal, temp->next);
+            temp->next = n;
+            break;
+        }
+        temp = temp->next;
+    }
+    return head;
+}
+
+//GFG
+Node *insertAtBegining(Node *head, int x) {
+       
+       Node* n = new Node(x);
+       
+       if(!head)
+            return n;
+            
+       n->next = head;
+       return n;
+    }
+    
+    
+    Node *insertAtEnd(Node *head, int x)  {
+       
+       Node* n = new Node(x);
+       
+        if(!head)
+            return n;
+            
+        Node* temp = head;
+        while(temp->next){
+            temp = temp->next;
+        }
+        temp->next = n;
+        return head;
+    }
+
+    //LEET CODE:
+    //IN THIS CODE THEY HAVE GIVE YOU THE NODE AND YOU ARE THERE ALREADY
+    NO NEED TO TRAVERSING THROUGH THE ENTIRE LIST JUST CHANGE ITS VALUE WITH NEIGHBOUR
+    AND POINT TO NEXT TO NEXT, THIS WAY NODE BECOME NEIGHBOUR AND NEIGHBOUR WILL DIE
+    
+    void deleteNode(ListNode* node) {
+        node->val = node->next->val;
+        node->next = node->next->next;
+    }
+    
+    //IMPORTANT NOTE:
+    class  node{
+    public:
+    int data;
+    node* next;
+
+    node(int val, node* next1){
+        data = val;
+        next = next1;   //BE CAREFUL DURING GIVING THE NAME OF IT.
+    }
+
+    node(int val){
+        data = val;
+        next = nullptr;
+    }
+
+};
+
+//AFTER THAT THIS WILL WORK
+node* insertHead(node* head, int val){
+    return new node(val, head);
+}
+
+

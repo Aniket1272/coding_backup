@@ -1,0 +1,113 @@
+//MERGE SORT
+#include<bits/stdc++.h>
+using namespace std;
+
+void merge(vector<int> &vtr, int low, int mid, int high){
+    vector<int> temp;
+    int left = low;
+    int right = mid+1;
+    while (left <= mid && right <= high)
+    {
+        if(vtr[left] <= vtr[right]){
+            temp.push_back(vtr[left]);
+            left++;
+        }
+        else{
+            temp.push_back(vtr[right]);
+            right++;
+        }   
+    }
+    
+    while (left <= mid)
+    {
+        temp.push_back(vtr[left]);
+        left++;
+    }
+    while (right <= high)
+    {
+        temp.push_back(vtr[right]);
+        right++;
+    }
+
+    //transfering sorted array to the original one...
+    for(int i = low; i <= high; i++){
+        vtr[i] = temp[i-low];
+    }
+}
+
+void mS(vector<int> &vtr, int low, int high){
+    //base condition
+    if(low == high) return;
+
+    int mid = (low + high) / 2;
+    mS(vtr, low, mid);
+    mS(vtr, mid+1, high);
+    merge(vtr, low, mid, high);
+}
+
+int main()
+{
+    int n;
+    cin >> n;
+    vector<int> vtr;
+    for (int i = 0; i < n; i++)
+    {
+        int j;
+        cin >> j;
+        vtr.push_back(j);
+    }
+    mS(vtr,0,n-1);
+    for (auto it: vtr)
+    {
+        cout << it << " ";
+    }
+    return 0;
+}
+
+
+//QUICK SORT:
+#include<bits/stdc++.h>
+using namespace std;
+
+int partition(int arr[], int low, int high){
+    int pivot = arr[low];
+    int i = low;
+    int j = high;
+    while (i < j)
+    {
+        while (arr[i] <= pivot && i <= high - 1)
+        {
+            i++;
+        }
+        while (arr[j] > pivot && j >= low + 1)
+        {
+            j--;
+        }
+        if(i < j) swap(arr[i], arr[j]);
+    }
+    swap(arr[low], arr[j]);
+    return j;
+}
+
+void qS(int arr[], int low, int high){
+    if(low < high)
+    {
+        int pIndex = partition(arr, low, high);
+        qS(arr, low, pIndex - 1);
+        qS(arr, pIndex + 1, high);
+    }
+}
+
+int main(){
+    int n;
+    cin >> n;
+    int arr[n];
+    for(int i = 0; i < n; i++){
+        cin >> arr[i];
+    }
+    qS(arr,0,n-1);
+    for(int i = 0; i < n; i++){
+        cout << arr[i] << " ";
+    }
+    return 0;
+}

@@ -1,0 +1,446 @@
+//ITERATIVE BS:
+int binarySearch(int arr[], int n, int target){
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        if(arr[mid] == target) 
+            return mid;
+        else if(arr[mid] < target)
+            low = mid + 1;
+        else
+            high = mid - 1;    
+    }
+    return -1;
+}
+
+//RECURSIVE:
+int binarySearch(int arr[], int low, int high, int target){
+    if(low > high) return -1;
+    int mid = (low + high) / 2;
+    if(arr[mid] == target) 
+        return mid;
+    else if(arr[mid] < target)
+        return binarySearch(arr, mid + 1, high, target);
+    else
+        return binarySearch(arr, low, mid - 1, target);    
+    return -1;
+}
+
+
+//LOWER BOUND --> SMALLEST ONE
+int lowerBound(int arr[], int n, int target){
+    int low = 0, high = n-1;
+    int ans = n;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        if(arr[mid] >= target){
+            ans = mid;
+            high = mid - 1;
+        }
+        else
+            low = mid + 1;
+    }
+    return ans;
+}
+
+//UPPER BOUND
+int lowerBound(int arr[], int n, int target){
+    int low = 0, high = n-1;
+    int ans = n;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        if(arr[mid] > target){
+            ans = mid;
+            high = mid - 1;
+        }
+        else
+            low = mid + 1;
+    }
+    return ans;
+}
+
+//FLOOR IN SORTED ARRAY (GFG PROBLEM)
+//THEY HAVE ASKED THE LARGEST ONE
+int findFloor(vector<long long> v, long long n, long long x){
+        
+        long long low = 0, high = n - 1;
+        int ans = -1;
+        while(low <= high){
+            long long mid = (low + high) / 2;
+            if(v[mid] <= x){
+                ans = mid;
+                low = mid + 1;
+            }
+            else
+                high = mid - 1;
+        }
+        return ans;  
+    }
+
+//FLOOR AND CEIL FOR UNSORTED ARRAY
+pair<int, int> getFloorAndCeil(int arr[], int n, int x){
+    pair<int, int> p = {INT_MIN, INT_MAX};
+    int low = 0, high = n-1;
+    while(low < n){
+        if(arr[low] <= x && arr[low] > p.first)
+           p.first = arr[low];
+        if(arr[high] >= x && arr[high] < p.second)
+            p.second = arr[high];
+
+        low++;
+        high--;       
+    }
+    if(p.first == INT_MIN) p.first = -1;
+    if(p.second == INT_MAX) p.second = -1;
+
+    return p;
+}
+
+//FLOOR AND CEIL FOR SORTED ARRAY
+pair<int, int> getFloorAndCeil(vector<int> &arr, int n, int x) {
+	// Write your code here.
+	pair<int, int> p = {-1, -1};
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        if(arr[mid] == x){
+            p.first = arr[mid];
+            p.second = arr[mid];
+            break;
+        }
+        else if(arr[mid] < x){
+            p.first = arr[mid];
+            low = mid + 1;
+        }
+        else if(arr[mid] > x){
+            p.second = arr[mid];
+            high = mid - 1;
+        }   
+    }
+    return p;
+}
+
+//FIND THE FIRST AND LAST OCCURRENCE IN THE ARRAY
+//BRUTE FORCE --> O(N)
+vector<int> searchRange(int arr[], int n, int target){
+    vector<int> ans;
+    int first = -1;
+    int last = -1;
+    for(int i = 0; i < n; i++){
+        if(arr[i] == target){
+            if(first == -1) first = i;
+            last = i;
+        }
+    }
+    ans.push_back(first);
+    ans.push_back(last);
+    return ans;
+}
+
+//OPTIMAL - 1 --> O(logn)
+int lowerBound(int arr[], int n, int x){
+    int low = 0, high = n-1;
+    int ans = n;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        if(arr[mid] >= x){
+            ans = mid;
+            high = mid - 1;
+        }
+        else
+            low = mid + 1;
+    }
+    return ans;
+}
+
+int upperBound(int arr[], int n, int x){
+    int ans = n;
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        if(arr[mid] > x){
+            ans = mid;
+            high = mid - 1;
+        }
+        else
+            low = mid + 1;
+    }
+    return ans;
+}
+
+vector<int> searchRange(int arr[], int n, int target){
+    vector<int> ans;
+    int lb = lowerBound(arr, n, target);
+    if(lb == n || arr[lb] != target){
+        ans.push_back(-1);
+        ans.push_back(-1);
+    }
+    else{
+        ans.push_back(lb);//lower_bound
+        int ub = upperBound(arr, n, target);
+        ans.push_back(ub-1);//upper_bound - 1
+    }
+    return ans;
+}
+
+
+//OPTIMAL - 2 --> O(logn)
+//left limit of range
+int fistOccurrence(int arr[], int n, int x){
+    int low = 0, high = n-1;
+    int ans = -1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        //if found the element then going to find the leftmost element
+        if(arr[mid] == x){
+            ans = mid;
+            high = mid - 1;
+        }
+        //if target is larger (means we are on the left side of the ans)
+        else if(arr[mid] < x)
+            low = mid + 1; //go to the right side
+
+        //if element is higher then also we need to go to the left    
+        else   
+            high = mid - 1;    
+    }
+    return ans;
+}
+
+//right limit of range
+int lastOccurrence(int arr[], int n, int x){
+    int ans = n;
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        //if found the element then going to find the rightmost element
+        if(arr[mid] == x){
+            ans = mid;
+            low = mid + 1;
+        }
+        //if target is smaller (means we are on the right side of the ans)
+        else if(arr[mid] > x)
+            high = mid - 1;
+        //if target is larger then also we need to go to the right    
+        else   
+            low = mid + 1;    
+    }
+    return ans;
+}
+
+vector<int> searchRange(int arr[], int n, int target){
+    vector<int> ans;
+    int lb = fistOccurrence(arr, n, target);
+    if(lb == -1) return {-1,-1}; //for pair otherwise Write simple push_back in ans and return it.
+    //save Time for finding the lastOccurrence if fistOccurrence doesn't exists.
+    int ub = lastOccurrence(arr, n, target);
+    ans.push_back(lb);
+    ans.push_back(ub);
+    return ans;
+}
+
+NOTE: ULTIMATELY JUST REMEMBER THAT IF WE ARE LARGER THAN OUR TARGET THEN WE NEED TO GO TO THE LEFT 
+AND IF WE ARE SMALLER THAN OUR TARGET THEN WE NEED TO GO TO THE RIGHT
+
+--> GO TO THE LEFT == HIGH = MID - 1;
+--> GO TO THE RIGHT == LOW = MID + 1;
+
+
+//COUNT THE OCCURRENCES OF AN ELEMENT:
+//OPTIMAL --> JUST NEED TO PALY WITH INDEX
+int firstOccurrence(int arr[], int n, int x){
+    int ans = -1;
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high)/2;
+        if(arr[mid] == x){
+            ans = mid;
+            high = mid - 1;
+        }
+        else if(arr[mid] < x)
+            low = mid + 1;
+        else
+            high = mid - 1;    
+    }
+    return ans;
+}
+
+int lastOccurrence(int arr[], int n, int x){
+    int ans = -1;
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high)/2;
+        if(arr[mid] == x){
+            ans = mid;
+            low = mid + 1;
+        }
+        else if(arr[mid] > x)
+            high = mid - 1;
+        else
+            low = mid + 1;    
+    }
+    return ans;
+}
+
+int countOccurrence(int arr[], int n, int target){
+    int lb = firstOccurrence(arr, n, target);
+    if(lb == -1) return 0;
+    int ub = lastOccurrence(arr, n, target);
+    return ub - lb + 1;
+}
+
+//SEARCH IN ROTATED SORTED ARRAY - 1:
+//BRUTE FORCE --> LINEAR SEARCH --> O(N)
+//OPTIMAL --> O(logn)
+int searchTarget(int arr[], int n, int target){
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        //if found the target
+        if(arr[mid] == target) return mid;
+        //if left portion is sorted
+        if(arr[low] <= arr[mid]){
+            //check if the target is in the range or not
+            if(arr[low] <= target && target <= arr[mid])
+                high = mid - 1;
+            else
+                low = mid + 1;    
+        }
+        //if right portion is sorted
+        else{
+            //check if the target is in the range or not
+            if(arr[mid] <= target && target <= arr[high])
+                low = mid + 1;
+            else
+                high = mid - 1;    
+        }
+    }
+    return -1;
+}
+
+//SEARCH IN ROTATED SORTED ARRAY - 2: (WITH DUPLICATES)
+bool search(vector<int>& arr, int target) {
+        int n = arr.size();
+        int low = 0, high = n-1;
+        while(low <= high){
+            int mid = (low + high) / 2;
+            if(arr[mid] == target)
+                return true;
+            //if first mid and last are same then shrink the search space
+            if(arr[mid] == arr[low] && arr[mid] == arr[high]){
+                low++;
+                high--;
+                continue;
+            }
+            //if left portion is sorted
+            if(arr[low] <= arr[mid]){
+                if(arr[low] <= target && target <= arr[mid])
+                    high = mid - 1;
+                else    
+                    low = mid + 1;    
+            }
+            else{
+                if(arr[mid] <= target && target <= arr[high])
+                    low = mid + 1;
+                else
+                    high = mid - 1;       
+            }
+        }
+        return false;
+    }
+
+//FIND THE MIN IN ROTATED SORTED
+int findMin(vector<int> &arr){
+    int ans = INT_MAX;
+    int n = arr.size();
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        //if left half is sorted
+        if(arr[low] <= arr[mid]){
+            ans = min(ans, arr[low]);
+            low = mid + 1;
+        }
+            
+        //if right half is sorted    
+        else{
+            ans = min(ans, arr[mid]);
+            high = mid - 1;
+        }    
+    }
+    return ans;
+}
+
+//LITTLE BIT MORE OPTIMIZED ANSWER
+int findMin(vector<int> &arr){
+        //rest of the code...
+        int mid = (low + high) / 2;
+        //IF SEARCH SPACE IS ALREADY SORTED THEN ARR[LOW] IS ANS.
+        if(arr[low] <= arr[high]){
+            ans = min(ans, arr[low]);
+            break;
+        }
+        //if left half is sorted
+        //rest of the code...
+}
+
+
+//NOTE:
+WHEN TO USE INT_MAX AND INT_MIN?
+WHEN WE ARE FINDING MIN THEN USE INT_MAX AS DEFAULT VALUE AND VISE VERSA
+BECAUSE DURING THE USE OF MIN/MAX FUNCTION IT NEEDS TO COMPARE ELEMENTS WITH 
+DEFAULT VALUE AND FIND THE MIN/MAX.
+
+
+//FIND THE K ROTATION IN SORTED ARRAY:
+//HINT-1:FIND THE ROTATION POINT (0/1 --> MIN. ELEMENT)
+//HINT-2:ATLEAST ONCE WE CAN GET THE MIN ELEMENT AT LOW OR MID INDEX
+int findKRotation(vector<int> arr, int n){
+    int ans = INT_MAX;
+    int ansIndex = 0; //for index
+    int low = 0, high = n-1;
+    while(low <= high){
+        int mid = (low + high) / 2;
+        if(arr[low] <= arr[mid]){
+            ans = min(ans, arr[low]);
+            //if found the min in low index
+            if(ans == arr[low])
+                ansIndex = low;
+            low = mid + 1;
+        }
+        else{
+            ans = min(ans, arr[mid]);
+            //if found the min in mid index
+            if(ans == arr[mid])
+                ansIndex = mid;
+            high = mid - 1;
+        }
+    }
+    return ansIndex;
+}
+
+//SINGLE NON-DUPLICATE NUMBER
+int singleNonDuplicate(vector<int> arr){
+    int n = arr.size();
+    int low = 1;
+    int high = n - 2;
+    //edge cases
+    if(n == 1) return arr[0];
+    if(arr[0] != arr[1]) return arr[0];
+    if(arr[n-1] != arr[n-2]) return arr[n-1];
+
+    while(low <= high){
+        int mid = (low + high) / 2;
+        //base case --> WHEN WE REACH TO THE SINGLE (LAST) ELEMENT
+        if(arr[mid] != arr[mid - 1] && arr[mid] != arr[mid + 1])
+            return arr[mid];
+        //if we are on the left half    
+        if((mid % 2 == 1) && (arr[mid] == arr[mid - 1]) || 
+            (mid % 2 == 0) && (arr[mid] == arr[mid + 1]))
+              low = mid + 1;    //eliminate left half
+        //if we are on the right half    
+        else
+            high = mid - 1;    //eliminate right half
+    }
+    return -1;
+}

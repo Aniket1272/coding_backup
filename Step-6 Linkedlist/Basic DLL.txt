@@ -1,0 +1,210 @@
+//BASIC OF DOUBLY LINKED LIST:
+#include<bits/stdc++.h>
+using namespace std;
+
+class node{
+    public:
+    int data;
+    node* back;
+    node* next;
+
+    node(int val){
+        data = val;
+        back = nullptr;
+        next = nullptr; 
+    }
+    node(int val, node* back1, node* next1){
+        data = val;
+        back = back1;
+        next = next1;
+    }
+};
+
+//CREATING DLL
+node* constructDLL(vector<int> arr){
+    node* head = new node(arr[0]);
+    node* temp = head;
+    for(int i = 1; i < arr.size(); i++){
+        node* newNode = new node(arr[i], temp, nullptr);
+        temp->next = newNode;
+        temp = temp->next;
+    }
+    return head;
+}
+
+//DISPLAY DLL
+void displayList(node* head){
+    node* temp = head;
+    cout << "NULL ";
+    while(temp){
+        cout << temp->data << " ";
+        temp = temp->next;
+    }
+    cout << "NULL" << endl;
+}
+
+//DELETE FIRST ELEMENT
+node* deleteHead(node* head){
+    if(!head || !head->next)
+        return head;
+
+    node* temp = head;
+    head = head->next;
+
+    head->back = nullptr;
+    temp->next = nullptr;
+
+    free(temp);
+    return head;
+}
+
+//DELETE LAST ELEMENT
+node* deleteLast(node* head){
+    if(!head || !head->next)
+        return head;
+    node* temp = head;
+    while(temp->next){
+        temp = temp->next;
+    }
+    node* newTail = temp->back;
+    newTail->next = nullptr;
+
+    temp->back = nullptr;
+    free(temp);
+    return head;    
+}
+
+//DELETE KTH ELEMENT
+node* deleteK(node* head, int k){
+    if(!head || !head->next)
+        return head;
+
+    int cnt = 0;
+    node* temp = head;
+    while(temp){
+        cnt++;
+        if(cnt == k)
+            break;
+        temp = temp->next;    
+    }
+    node* prev = temp->back;
+    node* front = temp->next;
+
+    //If Single Element
+    if(front == nullptr && prev == nullptr){
+        free(temp);
+        return nullptr;
+    }
+
+    //If K Is On The Last Element
+    if(front == nullptr)
+        return deleteLast(head); 
+
+    //If K Is On The First Element
+    else if(prev == nullptr)       
+        return deleteHead(head);
+
+    //If K Is In Between Middle Somewhere
+    prev->next = temp->next;
+    front->back = temp->back;
+    temp->next = nullptr;
+    temp->back = nullptr;
+    free(temp);
+    return head;    
+}
+
+//DELETE NODE (IF THEY GIVE YOU THE NODE ITSELF TO DELETE)
+void deleteNode(node* temp){
+    node* front = temp->next;
+    node* prev = temp->back;
+
+    if(front == nullptr){
+        temp->back = nullptr;
+        prev->next = nullptr;
+        free(temp);
+        return;
+    }
+
+    prev->next = temp->next;
+    front->back = temp->back;
+
+    temp->next = temp->back = nullptr;
+    free(temp);
+}
+
+
+//INSERTITION
+//INSERT AT HEAD
+node* insertBeforeHead(node* head, int val){
+    node* newNode = new node(val, nullptr, head);
+    head->back = newNode;
+    head = head->back;
+    return head;
+}
+
+//INSERT AT TAIL
+node* insertBeforeLast(node* head, int val){
+    if(!head)
+        return head;
+    //If Single Element
+    if(!head->next){
+        node* newNode = new node(val,head,nullptr);
+        head->next = newNode;
+        return head;
+    }   
+    node* temp = head;
+    while(temp->next){
+        temp = temp->next;
+    } 
+    node* newNode = new node(val,temp,nullptr);
+    temp->next = newNode;
+    return head;
+}
+
+//INSERT BEFORE KTH NODE
+node* insertBeforeK(node* head, int val, int k){
+    //for null head or single element
+    if(k==1 || !head->next)
+        return insertBeforeHead(head, val);
+
+    int cnt = 0;
+    node* temp = head;
+    while(temp){
+        cnt++;
+        if(cnt == k){
+            node* prev = temp->back;
+            node* newNode = new node(val,prev,temp);
+            temp->back = newNode;
+            prev->next = newNode;
+            break;
+        }
+        temp = temp->next;
+    }
+    return head;
+}
+
+//INSERT BEFORE THE NODE
+void insertBeforeNode(node* temp, int val){
+    node* prev = temp->back;
+    node* newNode = new node(val,prev,temp);
+    temp->back = newNode;
+    prev->next = newNode;
+}       
+
+int main(){
+    int n;
+    cin >> n;
+    vector<int> arr;
+    for(int i = 0; i < n; i++){
+        int j;
+        cin >> j;
+        arr.push_back(j);
+    }
+    int k;
+    cin >> k;
+    node* head = constructDLL(arr);
+    head = deleteK(head,k);
+    displayList(head);
+    return 0;
+}
+

@@ -1,0 +1,269 @@
+//PRINT ALL SUBSET:
+void printSubsets(int ind, vector<int> &ds, vector<int> arr, int n){
+    if(ind == n){
+        //print whatever in the set(subset)
+        for(auto it : ds)
+            cout << it << " ";
+        //for empty set(at last)
+        if(ds.size() == 0)
+            cout << "{}";
+
+        cout << endl;    
+        return;
+    }
+    //take or pick the particular index into the subsequence
+    ds.push_back(arr[ind]);
+    printSubsets(ind + 1, ds, arr, n);
+    ds.pop_back();
+
+    //not take or not pick cond., this ele. is not added into subsequence
+    printSubsets(ind + 1, ds, arr, n);
+}
+
+int main(){
+    int n;
+    vector<int> arr;
+    cin >> n;
+    for(int i = 0; i < n; i++){
+        int j = 0;
+        cin >> j;
+        arr.push_back(j);
+    }
+    //vector for subset
+    vector<int> ds;
+    //index start from 0
+    printSubsets(0,ds, arr, n);
+    return 0;
+}
+
+//LITTLE BIT BETTER:(BIT MANIPULATION)
+vector<vector<int>> subsets(vector<int>& nums) {
+        vector<vector<int>> ans;
+        int n = nums.size();
+        int subset = 1 << n;
+        for(int no = 0; no < subset; no++){
+            vector<int> list;
+            for(int i = 0; i < n; i++){
+                if(no & (1 << i))
+                    list.push_back(nums[i]);    
+            }
+            ans.push_back(list);
+        }
+        return ans;
+    }
+
+
+//PRINT THE SUBSEQUENCES WHICH IS HAVING SUM K:
+void printSubsets(int ind, vector<int> &ds,int s, int sum, vector<int> arr, int n){
+    if(ind == n){
+        if(s == sum){
+            for(auto it : ds)
+                cout << it << " ";
+            cout << endl;    
+        }
+        return;    
+    }
+    s += arr[ind];
+    ds.push_back(arr[ind]);
+    printSubsets(ind + 1, ds, s, sum, arr, n);
+    s -= arr[ind];
+    ds.pop_back();
+    printSubsets(ind + 1, ds, s, sum, arr, n);
+}
+
+
+//IF WE WANT ONLY ONE SUBSEQUENCE:
+bool printSubsets(int ind, vector<int> &ds,int s, int sum, vector<int> arr, int n){
+    //optimization
+    if(s > sum) return false;
+
+    if(ind == n){
+        //condition satisfied
+        if(s == sum){
+            for(auto it : ds)
+                cout << it << " ";
+            return true;    
+        }
+        //condition not satisfied
+        else return false;
+    }
+    s += arr[ind];
+    ds.push_back(arr[ind]);
+    if(printSubsets(ind + 1, ds, s, sum, arr, n) == true)
+        return true;
+    
+    s -= arr[ind];
+    ds.pop_back();
+    //not pick 
+    if(printSubsets(ind + 1, ds, s, sum, arr, n) == true)
+        return true;
+
+    return false;    
+}
+
+
+//IF WE WANT TOTAL COUNT OF SUBSEQUENCES:
+int printSubsets(int ind,int s, int sum, vector<int> arr, int n){
+    //optimization
+    if(s > sum) return 0;
+
+    if(ind == n){
+        //condition satisfied
+        if(s == sum) return 1;    
+        //condition not satisfied
+        else return 0;
+    }
+    s += arr[ind];
+    int l = printSubsets(ind + 1, s, sum, arr, n);
+    
+    s -= arr[ind];
+    //not pick 
+    int r = printSubsets(ind + 1, s, sum, arr, n);
+
+    return l + r;    
+}
+
+
+//COMBINATION SUM:
+void findSum(int ind, int target, vector<int>& arr,vector<vector<int>> &ans, vector<int> &ds){
+        if(ind == arr.size()){
+            if(target == 0)
+                ans.push_back(ds);
+
+            return;    
+        }
+        //pick the element
+        if(arr[ind] <= target){
+            ds.push_back(arr[ind]);
+            findSum(ind, target - arr[ind], arr, ans, ds);
+            ds.pop_back();//before we call not pick ds should be updated
+        }
+        findSum(ind + 1, target, arr, ans, ds);
+    }
+
+    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+        vector<vector<int>> ans;
+        vector<int> ds;
+        findSum(0, target, candidates, ans, ds);
+        return ans;
+    }
+
+
+//COMBINATION SUM-2:
+    void findSum2(int ind, int target, vector<int> &arr, vector<vector<int>> &ans, vector<int> &ds){
+        if(target == 0){
+            ans.push_back(ds);
+            return;
+        }
+        for(int i = ind; i < arr.size(); i++){
+            if(i > ind && arr[i] == arr[i-1]) continue;//skip the same digit index (except 1st)
+            if(arr[i] > target) break;//no more calls required
+            ds.push_back(arr[i]);
+            findSum2(i+1,target - arr[i], arr, ans, ds);
+            ds.pop_back();
+        } 
+    }
+
+    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
+        sort(candidates.begin(),candidates.end());
+        vector<vector<int>> ans;
+        vector<int> ds;
+        findSum2(0, target, candidates, ans, ds);
+        return ans;
+    }
+
+
+//SUBSET SUM:
+    void findSum(int ind, vector<int> &arr, int sum,vector<int> &ds, int n, vector<int> &ans){
+        if(ind == n){
+            ans.push_back(sum);
+            return;
+        }
+        //take
+        ds.push_back(arr[ind]);
+        sum += arr[ind];
+        findSum(ind+1, arr, sum, ds, n, ans);
+        ds.pop_back();
+        sum -= arr[ind];
+        findSum(ind+1, arr, sum, ds, n, ans);
+    }
+  
+    vector<int> subsetSums(vector<int> arr, int n) {
+        // Write Your Code here
+        vector<int> ans;
+        vector<int> ds;
+        int sum = 0;
+        findSum(0,arr,sum,ds,n,ans);
+        return ans;
+    }
+
+
+//SUBSET SUM-2:
+    void findSubsets(int ind, vector<int> &nums, vector<int> &ds, vector<vector<int>> &ans){
+        ans.push_back(ds);
+        for(int i = ind; i < nums.size(); i++){
+            if(i > ind && nums[i] == nums[i-1]) continue;//skip the same digit index (except 1st)
+            ds.push_back(nums[i]);
+            findSubsets(i+1, nums, ds, ans);
+            ds.pop_back();
+        }
+    }
+
+    vector<vector<int>> subsetsWithDup(vector<int>& nums) {
+        vector<vector<int>>ans;
+        vector<int>ds;
+        sort(nums.begin(),nums.end());//its neccessary
+        findSubsets(0,nums,ds,ans);
+        return ans;
+    }
+
+//THE CODE IS SIMILAR TO THE COMBINATION SUM-2 BUT WE JUST NEED TO REMOVE THE TARGET CONDITIONS
+
+
+//FIND ALL THE PERMUTATION:
+void findPermute(vector<int>& nums, vector<int> &ds,vector<vector<int>> &ans, int freq[]){
+        if(ds.size() == nums.size()){
+            ans.push_back(ds);
+            return;
+        }
+        for(int i = 0; i < nums.size(); i++){
+            if(!freq[i]){
+                ds.push_back(nums[i]);
+                freq[i] = 1;
+                findPermute(nums,ds,ans,freq);
+                ds.pop_back();
+                freq[i] = 0;
+            }
+        }
+    }
+
+    vector<vector<int>> permute(vector<int>& nums) {
+        vector<int> ds;
+        vector<vector<int>> ans;
+        int freq[nums.size()];
+        for(int i = 0; i < nums.size(); i++) freq[i] = 0;
+        findPermute(nums,ds,ans,freq);
+        return ans;
+    }
+
+
+//FIND ALL THE PERMUTATION:(WITHOUT EXTRA SPACE)
+void findPermute(int ind, vector<int>& nums,vector<vector<int>> &ans){
+        if(ind == nums.size()){
+            ans.push_back(nums);
+            return;
+        }
+        for(int i = ind; i < nums.size(); i++){
+            swap(nums[ind],nums[i]);
+            findPermute(ind+1,nums,ans);
+            swap(nums[ind],nums[i]);
+        }
+    }
+
+    vector<vector<int>> permute(vector<int>& nums) {
+        vector<vector<int>> ans;
+        findPermute(0, nums,ans);
+        return ans;
+    }
+
+    

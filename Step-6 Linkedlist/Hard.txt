@@ -1,0 +1,103 @@
+//REVERSE THE K GROUP OF LIST: (RECURSIVE)
+ListNode* reverseKGroup(ListNode* head, int k) {
+        ListNode* temp=head;
+        //reaching to the kth node
+        for(int i = 0; i < k; i++) {
+            //if we get less than grp size of node (no reverse, directly return)
+            if(temp == NULL) return head;
+            temp = temp->next;
+        }
+        ListNode* curr=head;
+        ListNode* prev=NULL;
+        ListNode* next=NULL;
+        int count=0;
+        //reversing the list
+        while(curr!=NULL && count<k) {
+            next=curr->next;
+            curr->next=prev;
+            prev=curr;
+            curr=next;
+            count++;
+        }
+        //going for the next kth group
+        if(next!=NULL){
+            head->next=reverseKGroup(curr,k);
+        }
+        return prev;
+    }
+
+//STRVER LATER ON...
+
+
+//ROTATE THE LL:
+
+
+//FLATTENING THE LL:(BRUTE FORCE)
+//converting arr to LL
+Node* convert(vector<int> &arr){
+        if(arr.size() == 0) return nullptr;
+        
+        Node* head = new Node(arr[0]);  
+        Node* temp = head;
+        for(int i = 1; i < arr.size(); i++){
+            Node* n = new Node(arr[i]);
+            temp->bottom = n;
+            temp = temp->bottom;
+        }
+        return head;
+    }
+  
+    // Function which returns the  root of the flattened linked list.
+    Node *flatten(Node *root) {
+        // Your code here
+        vector<int> arr;
+        Node* temp = root;
+        //storing all the element into the array
+        while(temp){
+            Node* t2 = temp;
+            while(t2){
+                arr.push_back(t2->data);
+                t2 = t2->bottom;
+            }
+            temp = temp->next;
+        }
+        sort(arr.begin(),arr.end());//sorting them
+        root = convert(arr);//convert them into LL
+        return root;
+    }
+    
+
+//FLATTENING THE LL:(OPTIMAL)
+Node* merge(Node* l1, Node* l2){
+        Node* dummyNode = new Node(-1);
+        Node* temp = dummyNode;
+        
+        while(l1 && l2){
+            if(l1->data < l2->data){
+                temp->bottom = l1;
+                temp = l1;
+                l1 = l1->bottom;
+            }
+            else{
+                temp->bottom = l2;
+                temp = l2;
+                l2 = l2->bottom;
+            }
+        }
+        if(l1)  temp->bottom = l1;
+        if(l2)  temp->bottom = l2;
+        
+        return dummyNode->bottom;
+    }
+  
+    // Function which returns the  root of the flattened linked list.
+    Node *flatten(Node *root) {
+        // Your code here
+        if(!root || !root->next)
+            return root;
+        
+        //going till the last node horizontally and finding the node to be merged   
+        Node* mergeHead = flatten(root->next);
+        return merge(mergeHead, root);
+    }
+    

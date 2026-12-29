@@ -1,0 +1,45 @@
+string infixToPostfix(string s) {
+        // Your code here
+        string ans = "";
+        stack<char> st;
+        int n = s.size();
+        //scanning the input
+        
+        for(int i = 0; i < s.length(); i++){
+            // If the scanned character is an operand
+            if((s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= 'a' && s[i] <= 'z')
+                || s[i] >= '0' && s[i] <= '9'){
+                    ans += s[i];
+                }
+            // If the scanned character is an ‘(’
+            else if(s[i] == '('){
+                st.push(s[i]);
+            }   
+            // If the scanned character is an ‘)’
+            else if(s[i] == ')'){
+                while(st.top() != '('){
+                    ans += st.top();
+                    st.pop();
+                }
+                //also pop the last '(' bracket
+                st.pop();
+            }
+            // If the scanned character is an operand
+            else{
+                //if lower priority operator comes then pop all higher priority
+                while(!st.empty() && prec(s[i]) <= prec(st.top())){
+                    ans += st.top();
+                    st.pop();
+                }
+                //if higher priority operator comes then simply push it
+                st.push(s[i]);
+            }
+        }
+        
+        //add the remaining stuffs into the result
+        while(!st.empty()){
+            ans += st.top();
+            st.pop();
+        }
+        return ans;
+    }

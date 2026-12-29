@@ -1,0 +1,120 @@
+//FIND THE ROOT TO NODE:
+
+        rootToNode(root,ans2, 12);//3rd parameter is for the finding the node which we want
+
+        bool rootToNode(node* root, vector<int> &ans, int x){
+        if(!root)
+            return false;
+
+        ans.push_back(root->data);//first take the ele. and search further
+
+        if(root->data == x)
+            return true;
+
+        if(rootToNode(root->left, ans, x) || rootToNode(root->right, ans, x))
+            return true;
+
+        ans.pop_back();//if not found then pop the ele.
+        return false;        
+    }
+
+//FIND ALL THE PATHS TO ROOT TO LEAF:
+    void findPaths(Node* root, vector<int> &vec, vector<vector<int>> &ans){
+            if(!root)
+                return;
+            //ADD THE NODE VALUE    
+            vec.push_back(root->data);
+            //IF IT'S LEAF NODE
+            if(!root->left && !root->right){
+                ans.push_back(vec);//ADD THE PATH 
+                vec.pop_back();//UPDATE THE PATH AND BACK TRACK
+                return;
+            }
+            else{
+                if(root->left)
+                    findPaths(root->left, vec, ans);
+                if(root->right)
+                    findPaths(root->right, vec, ans);
+            }
+            vec.pop_back();//WE CAN ALSO PUT IT IN THE ELSE ALSO(DOESN'T MATTER)
+        }
+    
+        vector<vector<int>> Paths(Node* root) {
+            // code here
+            vector<vector<int>> ans;
+            vector<int> vec;
+            findPaths(root, vec, ans);
+            return ans;
+        }
+
+//LCA (LOWEST COMMON ANCESTOR):
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+            if(root == nullptr || root == p || root == q)
+                return root;
+
+            TreeNode* left = lowestCommonAncestor(root->left, p, q);
+            TreeNode* right = lowestCommonAncestor(root->right, p, q);
+
+            if(left == nullptr)
+                return right;
+
+            else if(right == nullptr)
+                return left;
+
+            else
+                return root;// we find our node
+        }    
+
+//WIDTH OF BINARY TREE:
+    int widthOfBinaryTree(TreeNode* root) {
+            if(!root)
+                return 0;
+            int ans = 0;
+            queue<pair<TreeNode*,long long int>>q;
+            q.push({root,0});
+            while(!q.empty()){
+                int size = q.size();
+                long long int mmin = q.front().second; //to make the id start from zero
+                long long int first, last;
+                for(int i = 0; i < size; i++){
+                    long long int cur_id = q.front().second - mmin;
+                    TreeNode* node = q.front().first;
+                    q.pop();
+                    if(i == 0) first = cur_id;
+                    if(i == size-1) last = cur_id;
+
+                    if(node->left)
+                        q.push({node->left, cur_id*2 + 1});
+                    if(node->right)
+                        q.push({node->right, cur_id*2 + 2});    
+                }
+                ans = max(ans, (int)(last - first + 1));
+            }    
+            return ans;
+        }
+
+//MAKE THE TREE WHICH FOLLOWS THE CHILD SUM PROPERTY:
+    void changeTree(node* root){
+        if(!root)   return;
+        int child = 0;
+        if(root->left)  child += root->left->data;
+        if(root->right) child += root->right->data;
+
+        if(child < root->data){
+            if(root->left) root->left->data = child;
+            if(root->right) root->right->data = child;
+        }
+        else
+            root->data = child;
+
+        changeTree(root->left);    
+        changeTree(root->right);
+
+        int tot = 0;
+
+        if(root->left)  tot += root->left->data;    
+        if(root->right)  tot += root->right->data;    
+        if(root->left || root->right) root->data = tot;
+    }
+
+//CHECK THE CHILD SUM PROPERTY:    

@@ -1,0 +1,21 @@
+//TO PRINT SERIES TILL NTH NUMBER(ELEMENT)
+
+#include<bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    int t1=1,t2=1;
+    cin>>n;
+    int t3=0;
+    //initially print first to numbers of the series
+    cout << t1 << " "<< t2 <<" ";
+    //start printing from 3rd position
+    for(int i=3;i<=n;i++){
+        t3 = t1+t2;
+        cout << t3 <<" ";	//If We Put This Outside The Loop Then We Can Get Nth Number(Element) Of Fibonacci Series 
+        t1 = t2;
+        t2 = t3;
+    }
+    return 0;
+}

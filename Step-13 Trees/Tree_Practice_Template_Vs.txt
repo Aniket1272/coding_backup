@@ -1,0 +1,222 @@
+#include<bits/stdc++.h>
+using namespace std;
+
+class node{
+    public:
+    int data;
+    node* left;
+    node* right;
+
+    node(int val) : data(val), left(nullptr), right(nullptr) {};
+};
+
+int findDiameter(node* root, int &maxi){
+    if(root == nullptr)
+        return 0;
+
+    int lh = findDiameter(root->left, maxi);    
+    int rh = findDiameter(root->right, maxi);
+    maxi = max(maxi, lh+rh);
+    return 1 + max(lh,rh);
+}
+
+int diameter(node* root){
+    int diam = 0;
+    findDiameter(root,diam);
+    return diam;
+}
+
+int dfsHeight(node* root){
+    if(!root)   return 0;
+
+    int lh = dfsHeight(root->left);
+    if(lh == -1)    return -1;
+
+    int rh = dfsHeight(root->right);
+    if(rh == -1)    return -1;
+
+    if(abs(lh - rh) > 1)    return -1;
+    return 1 + max(lh,rh);
+
+}
+
+bool balanced(node* root){
+    return dfsHeight(root) != -1;
+}
+
+int maxDepth(node* root){
+    if(root == nullptr)
+        return 0;
+
+    int lh = maxDepth(root->left);
+    int rh = maxDepth(root->right);
+
+    return 1 + max(lh,rh);    
+}
+
+vector<int> findPostorder2(node* root){
+    vector<int> ans;
+    if(!root)   return ans;
+
+    stack<node*> st;
+    node* curr = root;
+    node* temp = nullptr;
+
+    while(curr || !st.empty()){
+        if(curr){
+            st.push(curr);
+            curr = curr->left;
+        }
+        else{
+            temp = st.top()->right;
+            if(temp == nullptr){
+                temp = st.top();
+                st.pop();
+                ans.push_back(temp->data);
+                while(!st.empty() && (temp == st.top()->right)){
+                    temp = st.top();
+                    st.pop();
+                    ans.push_back(temp->data);
+                }
+            }
+            else{
+                curr = temp;
+            }
+        }
+    }
+     return ans;
+    
+}
+
+vector<int> findPostorder(node* root){
+    vector<int> ans;
+    if(!root)   return ans;
+
+    stack<node*> st1,st2;
+    st1.push(root);
+    while(!st1.empty()){
+        node* curr = st1.top();
+        st1.pop();
+        st2.push(curr);
+        if(curr->left)
+            st1.push(curr->left);
+        if(curr->right)
+            st1.push(curr->right);    
+    }
+    while(!st2.empty()){
+        ans.push_back(st2.top()->data);
+        st2.pop();
+    }
+    return ans;
+}
+
+vector<int> findInorder(node* root){
+    vector<int> ans;
+    if(!root)
+        return ans;
+
+    stack<node*> st;
+    node* curr = root;
+    while(true){
+        if(curr){
+            st.push(curr);
+            curr = curr->left;
+        }
+        else{
+            if(st.empty()) break;
+            curr = st.top();
+            st.pop();
+            ans.push_back(curr->data);
+            curr = curr->right;
+        }
+    }
+    return ans;    
+}
+
+vector<int> findPreorder(node* root){
+    vector<int> ans;
+    if(!root)
+        return ans;
+
+    stack<node*> st;
+    st.push(root);
+    while(!st.empty()){
+        node* curr = st.top();
+        st.pop();
+        ans.push_back(curr->data);
+
+        if(curr->right)
+            st.push(curr->right);
+        if(curr->left)
+            st.push(curr->left);    
+    }    
+    return ans;
+}
+
+vector<vector<int>> findLevelOrder(node* root){
+    vector<vector<int>> ans;
+    queue<node*> q;
+    q.push(root);
+
+    while(!q.empty()){
+        int lvlSize = q.size();
+        vector<int> lvl;
+        for(int i = 0; i < lvlSize; i++){
+            node* curr = q.front();
+            q.pop();
+            lvl.push_back(curr->data);
+
+            if(curr->left)
+                q.push(curr->left);
+            
+            if(curr->right)
+                q.push(curr->right);
+            
+            }
+        ans.push_back(lvl);
+        }
+
+        return ans;
+    }
+
+void createTree(node* root, vector<int> &arr, vector<int> &ans){
+    queue<node*> q;
+    q.push(root);
+    ans.push_back(root->data);
+
+    int i = 1;
+    while(!q.empty() && i < arr.size()){
+        node* curr = q.front();
+        q.pop();
+
+        //left child
+        if(i < arr.size()){
+            curr->left = new node(arr[i++]);
+            q.push(curr->left);
+            ans.push_back(curr->left->data);  // Add left child to ans
+        }
+        //right child
+        if(i < arr.size()){
+            curr->right = new node(arr[i++]);
+            q.push(curr->right);
+            ans.push_back(curr->right->data);  // Add right child to ans
+        }
+    }
+}
+
+int main(){
+    int n;
+    cin >> n;
+    vector<int> arr,ans;
+    for(int i = 0; i < n; i++){
+        int j;
+        cin >> j;
+        arr.push_back(j);
+    }
+    if (arr.size() == 0) return 0; // Check if the array is empty to avoid any issues
+    node* root = new node(arr[0]);
+    createTree(root, arr, ans);
+    int ans2 = diameter(root);
+    cout << ans2;
+        
+}

@@ -1,0 +1,188 @@
+// Convert Adjacence matrix into list:
+    class Codechef
+    {
+        public static void main (String[] args) throws java.lang.Exception
+        {
+            int isConnected[][] = {{1,1,0},{1,1,0},{0,0,1}};
+            convertAdjMatrixtoList(isConnected);
+
+        }
+        
+        public static void convertAdjMatrixtoList(int[][] isConnected) {
+            int V = isConnected.length;
+            List<List<Integer>>adj = new ArrayList<>();
+            for(int i = 0; i <V; i++) {
+                adj.add(new ArrayList<>());
+            }
+            
+            for(int i = 0; i < V; i++) {
+                for(int j = 0; j < V; j++) {
+                    if(isConnected[i][j] == 1 && i != j){
+                        adj.get(i).add(j);
+                    }
+                }
+            }
+            
+            for (int i = 0; i < V; i++) {
+                System.out.println(i + " -> " + adj.get(i));
+            }
+        }
+    }
+
+// BFS:
+    class Solution {
+        public ArrayList<Integer> bfs(ArrayList<ArrayList<Integer>> adj) {
+            // code here
+            int V = adj.length;
+            boolean vis[] = new boolean[V];
+            ArrayList<Integer> bfs = new ArrayList<>();
+            Queue<Integer> q = new LinkedList<>();
+            q.offer(0);
+            while(!q.isEmpty()) {
+                Integer node = q.poll();
+                bfs.add(node);
+                
+                for(Integer num : adj.get(node)) {
+                    if(vis[num] == false) {
+                        vis[num] = true;
+                        q.offer(num);
+                    }
+                }
+            }
+            return bfs;
+        }
+    }
+
+// DFS:
+    class Solution {
+        public ArrayList<Integer> dfs(ArrayList<ArrayList<Integer>> adj) {
+            // code here
+            ArrayList<Integer> res = new ArrayList<>();
+            int V = adj.size();
+            boolean vis[] = new boolean [V];
+            vis[0] = true;
+            fun(0, vis, res, adj);
+            return res;
+        }
+        
+        public void fun(int node, boolean[] vis, ArrayList<Integer> res, ArrayList<ArrayList<Integer>> adj) {
+            vis[node] = true;
+            res.add(node);
+            
+            for(Integer num : adj.get(node)) {
+                if(vis[num] == false) {
+                    fun(num, vis, res, adj);
+                }
+            }
+        }
+    }
+
+// Number of Provinces:
+    class Solution {
+        public int findCircleNum(int[][] isConnected) {
+            int V = isConnected.length;
+            List<List<Integer>>adj = new ArrayList<>();
+            for(int i = 0; i <V; i++) {
+                adj.add(new ArrayList<>());
+            }
+            
+            for(int i = 0; i < V; i++) {
+                for(int j = 0; j < V; j++) {
+                    if(isConnected[i][j] == 1 && i != j){
+                        adj.get(i).add(j);
+                    }
+                }
+            }
+            boolean vis[] = new boolean[V];
+            int cnt = 0;
+            for(int i = 0; i < V; i++) {
+                if(vis[i] == false) {
+                    cnt++;
+                    dfs(i, adj, vis);
+                }
+            }
+            return cnt;
+        }
+
+        public void dfs(int node, List<List<Integer>>adj, boolean vis[]) {
+            vis[node] = true;
+            for(Integer num : adj.get(node)) {
+                if(vis[num] == false) {
+                    dfs(num, adj, vis);
+                }
+            }
+        }
+    }
+
+// Number of Islands:
+    // 8 Directions:
+        class Pair {
+            int first;
+            int second;
+
+            public Pair(int first, int second) {
+                this.first = first;
+                this.second = second;
+            }
+        }
+
+        class Solution {
+
+            public void bfs(int ro, int co, int vis[][], char[][] grid) {
+                vis[ro][co] = 1;
+                Queue<Pair> queue = new LinkedList<>();
+                queue.add(new Pair(ro, co));
+                int n = grid.length;
+                int m = grid[0].length;
+
+                while(!queue.isEmpty()) {
+                    int row = queue.peek().first;
+                    int col = queue.peek().second;
+                    queue.remove();
+
+                    for(int delrow = -1; delrow <= 1; delrow++) {
+                        for(int delcol = -1; delcol <= 1; delcol++) {
+                            int nrow = row + delrow;
+                            int ncol = col + delcol;
+
+                            //check the validation of neighbour-row/columns
+                            boolean validRow = nrow >= 0 && nrow < n;
+                            boolean validCol = ncol >= 0 && ncol < m;
+
+                            if(validRow && validCol 
+                                && grid[nrow][ncol] == '1' 
+                                && vis[nrow][ncol] == 0) {
+                                vis[nrow][ncol] = 1;
+                                queue.add(new Pair(nrow, ncol));
+                            }
+                        }
+                    }
+                }
+            }
+
+            public int numIslands(char[][] grid) {
+                int n = grid.length;
+                int m = grid[0].length;
+                int [][]vis = new int [n][m];
+                int count = 0;
+
+                for(int row = 0; row < n; row++) {
+                    for(int col = 0; col < m; col++) {
+                        if(grid[row][col] == '1' && vis[row][col] == 0) {
+                            count++;
+                            bfs(row, col, vis, grid);
+                        }
+                    }
+                }
+                return count;
+            }
+        }
+
+    // 4 Directions: Just add below condition before nrow & ncol
+        // Skip diagonal directions and (0,0)
+            if(Math.abs(delrow) + Math.abs(delcol) != 1)
+                continue;
+
+// 
+
+//

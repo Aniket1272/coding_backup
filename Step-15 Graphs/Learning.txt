@@ -1,0 +1,202 @@
+//GRAPHS AND VERTICES: POSSIBLE UNIQUE GRAPHS CAN BE CREATED
+    class Solution {
+    public:
+        long long count(int n) {
+            return pow(2 , (n*(n-1)) /2);
+            //OR 1 << ((n * (n-1))/2); but it'll overflow in case of large values
+        }
+    };
+
+//ADJACENCY LIST CREATION AND PRINTING: (BASIC)
+    #include<bits/stdc++.h>
+    using namespace std;
+
+    int main(){
+        int n, m;
+        cin >> n >> m;
+        vector<int> adj [n+1];
+        for(int i = 0; i < m; i++){
+            int u,v;
+            cin >> u >> v;
+            adj[v].push_back(u);
+            adj[u].push_back(v);
+        }
+        for(int i = 1; i <= n; i++){
+            cout << "Node " << i << ": ";
+            for(auto it : adj[i]){
+                cout << it << " ";
+            }
+            cout << endl;
+        }
+
+        return 0;
+    }
+
+//PRINT ADJACENCY LIST:
+    vector<vector<int>> printGraph(int V, vector<pair<int,int>>edges) {
+            
+            vector<vector<int>> ans(V);//if we create an array then its size will be n+1
+            
+            for(int i = 0; i < edges.size(); i++){
+                //storing 2 edges' node into u and v
+                int u = edges[i].first;
+                int v = edges[i].second;
+                //see the structure of the adjacency list (Striver SS)
+                //how elements are assigned into respective list (u => {v,...} and v => {u,...})
+                ans[u].push_back(v);
+                ans[v].push_back(u);
+            }
+            return ans;
+        }
+
+//BFS:
+    vector<int> bfsOfGraph(int V, vector<int> adj[]) {
+            
+            int vis[V] = {0};
+            vis[0] = 1;
+            queue<int>q;
+            //push the initial starting node
+            q.push(0);
+            vector<int> bfs;
+            while(!q.empty()){
+                //old rule, store, pop and add into answer
+                int node = q.front();
+                q.pop();
+                bfs.push_back(node);
+                
+                // traverse for all its neighbours
+                for(auto it : adj[node]){
+                    // if the neighbour has previously not been visited, 
+                    // store in Q and mark as visited 
+                    if(!vis[it]){
+                        vis[it] = 1;
+                        q.push(it);
+                    }
+                }
+            }
+            return bfs;
+        }    
+
+//DFS:
+    private:
+        //array always passed with reference
+        void dfs(int node, vector<int> adj[], int vis[], vector<int> &ls){
+            vis[node] = 1;
+            ls.push_back(node);
+            //traverse all its neighbour
+            for(auto it : adj[node]){
+                if(!vis[it]){
+                    dfs(it, adj, vis, ls);
+                }
+            }
+        }
+        
+        public:
+        // Function to return a list containing the DFS traversal of the graph.
+        vector<int> dfsOfGraph(int V, vector<int> adj[]) {
+            // Code here
+            int vis[V] = {0};
+            vector<int> ls;
+            int start = 0;//starting from 0th index is given
+            dfs(start, adj, vis, ls);
+            return ls;
+        }
+
+//NO OF PROVINCES:
+    private:
+        void dfs(int node, vector<int> adj[], int vis[]){
+            vis[node] = 1;
+            //here we don't need traversal, so no need to store ls
+            //traversing in all the neighbors
+            for(auto it: adj[node]){
+                if(!vis[it]){
+                    dfs(it, adj, vis);
+                }
+            }
+        }
+
+    public:
+        int findCircleNum(vector<vector<int>>& adj) {
+            int n = adj.size();
+            vector<int> adjLs[n];
+
+            //to change adjancy matrix to list
+            for(int i = 0; i < n; i++){
+                for(int j = 0; j < n; j++){
+                    if(adj[i][j] == 1 && i != j){
+                        adjLs[i].push_back(j);
+                        adjLs[j].push_back(i);
+                    }
+                }
+            }
+            int vis[n];//in some compiler vis[n] = {0} is not supporting
+            for(int i = 0; i < n; i++)
+                vis[i] = 0;
+
+            int cnt = 0;
+            for(int i = 0; i < n; i++){
+                if(!vis[i]){
+                    cnt++;
+                    dfs(i, adjLs, vis);
+                }
+            }
+            return cnt;
+        }
+
+//NO OF ISLANDS:
+    class Solution {
+
+    private:
+        void bfs(int row, int col, vector<vector<int>> &vis, vector<vector<char>> &grid){
+            //as we used to do in bfs
+            vis[row][col] = 1;
+            queue<pair<int,int>>q;
+            q.push({row, col});
+            //required n and m
+            int n = grid.size();
+            int m = grid[0].size();
+            //till queue is not empty
+            while(!q.empty()){
+                //local row and col
+                int row = q.front().first;
+                int col = q.front().second;
+                q.pop();
+                
+                //traverse in all the (8) neighbours and mark them if it's an island
+                for(int delrow = -1; delrow <= 1; delrow++){
+                    for(int delcol = -1; delcol <= 1; delcol++){
+                        //new
+                        int nrow = row + delrow;
+                        int ncol = col + delcol;
+                        //main condition to add pair into queue
+                        if(nrow >= 0 && nrow < n && ncol >= 0 && ncol < m
+                            && grid[nrow][ncol] == '1' && !vis[nrow][ncol])
+                        {
+                            vis[nrow][ncol] = 1;    
+                            q.push({nrow, ncol});
+                        }
+                    }
+                }
+            }
+        }
+    
+    public:
+        // Function to find the number of islands.
+        int numIslands(vector<vector<char>>& grid) {
+            // Code here
+            int n = grid.size();//row-size
+            int m = grid[0].size();//col-size
+            //2-D visited-array for storing 
+            vector<vector<int>> vis(n, vector<int>(m, 0));
+            int cnt = 0;
+            for(int row = 0; row < n; row++){
+                for(int col = 0; col < m; col++){
+                    if(!vis[row][col] && grid[row][col] == '1'){
+                        cnt++;
+                        bfs(row, col, vis, grid);
+                    }
+                }
+            }
+            return cnt;
+        }
+    };    

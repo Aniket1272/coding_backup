@@ -1,0 +1,86 @@
+//REVERSE THE WORD IN STRING:
+//(BRUTE FORCE AND EXTRA SPACE)
+    string reverseWords(string s) {
+            stack<string> st;
+            istringstream stream(s);
+            string word = "";
+            string result = "";
+            while(stream >> word){
+                st.push(word);
+            }
+            while(!st.empty()){
+                if(st.size() == 1){
+                    result += st.top();
+                    st.pop();
+                }
+                else{
+                    result += st.top() + " ";
+                    st.pop();
+                }
+            }
+            return result;
+        }
+
+//SPACE OPTIMIZED:
+    string reverseWords(string s) {
+            stringstream stream(s);
+            string word = "";
+            string result = "";
+            while(stream >> word){
+                result = word + " " + result;
+            }
+            return result.substr(0, result.size()-1);
+        }
+
+//OPTIMIZED:
+    string reverseWords(string s) {
+            //remember the story
+            reverse(s.begin(), s.end());
+            int i = 0;
+            //hero of the story
+            int l = 0, r = 0;
+            int n = s.length();
+            while(i < n){
+                while(i < n && s[i] != ' '){//i ko char dikha to r ko dega and i++,r++
+                    s[r++] = s[i++];
+                }
+                if(l < r){//l       r
+                    reverse(s.begin()+l, s.begin()+r);//l to r reverse karna hai(LAST INDEX NOT INCLUDE)
+                    s[r] = ' ';//ek space dena hai(R EK STEP AAGE HOGA)
+                    r++;//aage badhna hai
+                    l = r;//l ko sath lana hai for continue the story
+                }
+                i++;//ye to badhta rahega (for next words)
+            }
+            s = s.substr(0, r-1);//extra sab nikal jayega
+            return s;
+        }
+
+// VALID PALINDROM:
+    class Solution {
+        public boolean isPalindrome(String s) {
+            int l = 0;
+            int r = s.length() - 1;
+            while(l < r) {
+                if(!isAlphanumeric(s.charAt(l))) {
+                    l++;
+                    continue;
+                }
+                if(!isAlphanumeric(s.charAt(r))) {
+                    r--;
+                    continue;
+                }
+                if(Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r)))
+                    return false;
+                l++;
+                r--;    
+            }
+            return true;
+        }
+
+        public boolean isAlphanumeric(char c) {
+            return c >= 'A' && c <= 'Z' 
+                || c >= 'a' && c <= 'z'
+                || c >= '0' && c <= '9';
+        }
+    }

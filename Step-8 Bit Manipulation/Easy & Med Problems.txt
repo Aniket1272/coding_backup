@@ -1,0 +1,308 @@
+//SWAP 2 NUMBERS:
+void swap2(int &n1, int &n2){
+    n1 = n1 ^ n2;
+    n2 = n1 ^ n2;
+    n1 = n1 ^ n2;
+}
+
+//CHECK KTH BIT IS SET OR NOT:
+bool checkKthbit(int n, int k){
+    if((n & (1 << k)) != 0)
+        return true;
+    else 
+        return false;
+}
+
+//SET THE KTH BIT:
+int setKthbit(int n, int k){
+    n = n | (1 << k);
+    return n;
+}
+
+//CLEAR THE KTH BIT:
+int clearKthbit(int n, int k){
+    n = n & ~(1 << k);
+    return n;
+}
+
+//TOGGLE THE KTH BIT:
+int toggleKthbit(int n, int k){
+    n = n ^ (1 << k);
+    return n;
+}
+
+//REMOVE THE LAST SET BIT (RIGHT MOST):
+int removeLastSetBit(int n){
+    n = n & (n-1);
+    return n;
+}
+
+//CHECK IF NO. IS OF POWER 2 OR NOT:
+bool isPowerOfTwo(int n) {
+    //all negative include zero are not of power 2
+        if (n <= 0) return false;
+        if((n & (n-1)) == 0)
+            return true;
+        else 
+            return false;    
+    }
+
+//NOTE: BE CAREFUL FOR THE PRECEDENCE OF THE OPERATORS
+
+//COUNT THE SET BITS:
+//1st WAY:
+//BEGINNERS:
+int countSetBits(int n){
+    int cnt = 0;
+    while(n){
+        if(n%2 == 1)    cnt++;
+        n = n/2;
+    }
+    return cnt;
+}
+
+//PROFESSIONALS:
+int countSetBits(int n){
+    int cnt = 0;
+    while(n){
+        cnt += n&1;
+        n = n >> 1;
+    }
+    return cnt;
+}
+
+//2nd WAY:
+int countSetBits(int n){
+    int cnt = 0;
+    while(n){
+        //reseting rightmost bit
+        n = n & (n-1);
+        cnt++;
+    }
+    return cnt;
+}
+
+//GFG:
+void bitManipulation(int n, int i) {
+        //1-indexed
+        i = i-1;
+        int getBit = (n >> i) & 1;
+        int setBit = n | (1 << i);
+        int clearBit = n & ~(1 << i);
+        
+        cout << getBit <<" "<< setBit << " " << clearBit;
+    }
+
+//ODD OR EVEN:
+string oddEven(int N){
+        // code here 
+        if(N & 1)
+            return "odd";
+        else
+            return "even";
+    }
+
+
+//COUNT THE SET TOTAL BITS:
+int findLargestPower(int n){
+    int x = 0;
+    while((1 << x) <= n)
+        x++;
+
+    return x - 1;    
+}
+int countSetBits(int n)
+    {
+        if(n == 0)
+            return 0;
+
+        int cnt = 0;
+        int x = findLargestPower(n);
+        int y = x * (1 << (x-1));
+        int z = n - (1 << x);
+        cnt = y + z + 1 + countSetBits(z);// here actually we have (z+1)
+        return cnt;
+    }
+
+
+
+//SET THE RIGHT MOST UNSET BIT:
+int setBit(int n) {
+        // Write Your Code here
+        int i = 0;
+        while((1 << i) <= n){
+            if((n | (1 << i)) != n)
+                return (n | (1 << i));
+            i++;    
+        }
+        //when all bits are one, eg. 3,7,15 etc.
+        if((1 << i) > n)
+            return ((1 << (i+1)) - 1);
+        
+        //case of 0    
+        return 1;
+    } 
+
+//DIVIDE 2 INT W/O USING "/, *, %" OPERATORS:
+//BRUTE FORCE:
+ADD DIVISOR INTO ONE VAR.SUM AND CHECK IF IT IS GREATER THAN DIVIDEND
+AND THEN ADD THE COUNT AND THAT COUNT WILL BE OUR ANSWER BUT NOT GOOD FOR 2^10...
+
+
+//OPTIMAL:
+int divide(int dividend, int divisor) {
+        if(dividend == divisor) return 1;
+        //sign check
+        bool sign = true;
+        if(dividend <= 0 && divisor > 0)
+            sign = false;
+        else if(dividend >= 0 && divisor < 0)
+            sign = false;
+
+        long n = abs(dividend);
+        long d = abs(divisor);
+        int ans = 0;
+        while(n >= d){
+            int cnt = 0;
+            while(n >= d << (cnt+1)){
+                cnt++; 
+            }
+            ans += 1 << cnt;
+            n -= d << cnt;
+        }
+        //overload conditions
+        if(ans == (1 << 31) && sign == false)
+            return INT_MIN;
+        if(ans == (1 << 31) && sign == true)
+            return INT_MAX;
+
+        return sign ? ans : (-1 * ans);        
+    }
+
+    
+// MINIMUM BIT FLIPS TO CONVERT THE NUMBER:
+int minBitFlips(int start, int goal){
+    int num = start ^ goal;
+    int cnt = 0;
+    while(num){
+        num = num & (num - 1);
+        cnt++;
+    }
+    return cnt;
+}
+
+//PRINT ALL THE SUBSETS:
+#include<bits/stdc++.h>
+using namespace std;
+
+vector<vector<int>> subsets(vector<int>& nums) {
+    int n = nums.size();
+    int subset = 1 << n;
+    vector<vector<int>> ans;
+    for (int no = 0; no < subset; no++) {
+        vector<int> list;
+        for (int i = 0; i < n; i++) {
+            //if nth bit is set then add it.
+            if (no & (1 << i))
+                list.push_back(nums[i]);
+        }
+        ans.push_back(list);
+    }
+    return ans;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> vtr(n);
+    for (int i = 0; i < n; i++) {
+        cin >> vtr[i];
+    }
+    vector<vector<int>> res = subsets(vtr);
+    // It's kind of 2-D array, so it needs to be print like it
+    // The outer loop iterates over each subset
+    // The inner loop iterates over each integer in the current subset
+    for (const auto& i : res) {
+        cout << "[ ";
+        for (int j : i) {
+            cout << j << " ";
+        }
+        cout << "] " << endl;
+    }
+    return 0;
+}
+
+//XOR OF 1 TO N:
+//BRUTE FORCE:
+int findXOR(int n) {
+    int ans = 0;
+    int i = 1;
+    while(i <= n){
+        ans = ans ^ i;
+        i++;
+    }
+    return ans;
+}
+
+//OPTIMAL: REMEMBER THE PATTERN:
+int findXOR(int n) {
+    if(n % 4 == 1)
+        return 1;
+    else if(n % 4 == 2)
+        return n+1;
+    else if(n % 4 == 3)
+        return 0;
+    else//n % 0 == 4
+        return n;        
+}
+
+
+//XOR OF THE RANGE:
+//BRUTE FORCE:
+int findXOR(int l, int r) {
+    int ans = 0;
+    while(l <= r){
+        ans = ans ^ l;
+        l++;
+    }
+    return ans;
+}
+
+//OPTIMAL:
+int fun1(int n) {
+    if(n % 4 == 1)
+        return 1;
+    else if(n % 4 == 2)
+        return n+1;
+    else if(n % 4 == 3)
+        return 0;
+    else //n % 0 == 4
+        return n;        
+}
+
+int findXOR(int l, int r){
+    return fun1(l-1) ^ fun1(r);
+}
+
+
+//SINGLE NUMBER:
+//BRUTE FORCE:
+USING HASHING AS WE DID IN THE ARRAY 
+
+//OPTIMAL:
+vector<int> singleNumber(vector<int> &nums){
+    int n = nums.size();
+    long xorr = 0;
+    for(int i = 0; i < n; i++)
+        xorr ^= nums[i];
+    
+    int rightMost = (xorr & (xorr-1)) ^ xorr;
+    int b1 = 0, b2 = 0;
+    for(int i = 0; i < n; i++){
+        if(nums[i] & rightMost)
+            b1 = b1 ^ nums[i];
+        else    
+            b2 = b2 ^ nums[i];    
+    }
+    return {b1, b2};
+}

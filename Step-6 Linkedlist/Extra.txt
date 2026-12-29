@@ -1,0 +1,88 @@
+//SPLIT THE LL INTO THE PARTS:
+vector<node*> splitToParts(node* head, int k){
+    vector<node*> ans;
+    if(!head && k == 0)
+        return ans;
+
+    int n = 0;
+    node* temp = head;
+    while(temp){
+        n++;
+        temp = temp->next;
+    }
+    int extra = n % k;
+    int size = n / k;
+
+    node* curr = head;
+    node* prev = nullptr;
+
+    for(int i = 0; i < k; i++){
+        ans.push_back(curr);
+        int currSize = size + (extra > 0 ? 1 : 0);
+        extra--;
+
+        //traverse the current part
+        for(int j = 0; j < currSize; j++){
+            prev = curr;
+            curr = curr ? curr->next : nullptr;
+        }
+        //split the list if not null
+        if(prev)    
+            prev->next = nullptr;
+    }
+    return ans;
+}
+
+
+//REMOVE DUPLICATE FROM THE SORTED LIST:
+ListNode* deleteDuplicates(ListNode* head) {
+        if(!head || !head->next)
+            return head;
+
+        ListNode* temp = head;
+
+        while(temp->next){
+            if(temp->val == temp->next->val){
+                ListNode* duplicate = temp->next;
+               temp->next = temp->next->next;
+               delete duplicate;    //or we can directly delete temp->next
+            }
+            else{
+                temp = temp->next;
+            }
+        }
+        return head;
+    }
+
+
+//MERGE 2 SORTED LISTS:
+ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+        if(!list1)  return list2;
+        if(!list2)  return list1;
+                   
+        ListNode* dummyNode = new ListNode(-1);
+        ListNode* curr = dummyNode;
+
+        while(list1 && list2){
+            if(list1->val <= list2->val){
+                curr->next = list1;
+                list1 = list1->next;
+            }
+            else{
+                curr->next = list2;
+                list2 = list2->next;
+            }
+            curr = curr->next;
+            
+        }
+        // If one of the lists still has nodes, attach them to the end
+        if(list1){
+            curr->next = list1;
+        }
+        else if(list2){
+            curr->next = list2;
+        }
+        return dummyNode->next;
+    }
+
+    

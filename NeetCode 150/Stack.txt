@@ -1,0 +1,23 @@
+//VALID PARANTHESIS:
+public boolean isValid(String s) {
+        Stack<Character> stack = new Stack<>();
+        for(char c : s.toCharArray()) {
+            if(c == '(' || c == '{' || c == '[') {
+                stack.push(c);
+            }
+            else {
+                if (stack.isEmpty())
+                    return false;
+                else {
+                    char c2 = stack.peek();
+                    if(c == ')' && c2 == '(' 
+                        || c == ']' && c2 == '[' 
+                        || c == '}' && c2 == '{')
+                            stack.pop();
+                    else
+                        return false;        
+                }        
+            }
+        }
+        return stack.isEmpty();
+    }

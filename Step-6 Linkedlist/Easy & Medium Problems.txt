@@ -1,0 +1,802 @@
+//AFTER KTH NODE --> NICE ONE
+node* insertAfterK(node* head, int val, int k){
+    if(!head)
+        return new node(val);
+    //node created
+    node* newNode = new node(val);
+    //for single element
+    if(head->next == nullptr){
+        newNode->back = head;
+        head->next = newNode;
+        return head;
+    }
+    node* temp = head;
+    int cnt = 0;
+    while(temp){
+        if(cnt == k){
+            node* front = temp->next;
+            newNode->next = front;
+            newNode->back = temp;
+            temp->next = newNode;
+
+            //if k is last element --> no need to connect the last node
+            if(front == nullptr)
+                break;
+
+            //connecting front element with new node
+            front->back = newNode;
+            break;
+        }
+        temp = temp->next;
+            cnt++;
+        } 
+    
+    return head;    
+}
+
+
+//REVERSE A DOUBLY LINKEDLIST:
+//BRUTE FORCE
+node* reverseList(node* head){
+    stack<int> st;
+    node* temp = head;
+    while(temp){
+        st.push(temp->data);
+        temp = temp->next;
+    }
+    temp = head;
+    while(temp){
+        temp->data = st.top();
+        st.pop();
+        temp = temp->next;
+    }
+    return head;
+}
+
+//OPTIMAL:
+node* reverseList(node* head){
+    if(!head || !head->next)
+        return head;
+
+    node* temp = head;
+    node* last = nullptr;
+    while(temp){
+        last = temp->back;
+        temp->back = temp->next;
+        temp->next = last;
+        //next became back that's why
+        temp = temp->back;
+    }
+    //last element as head (next became back, that's why)
+    return last->back;
+}
+
+
+//REVERSE A LINKEDLIST:
+//BRUTE FORCE --> SAME AS DLL USING STACK
+
+//OPTIMAL:(ITERATIVE)
+node* reverseList(node* head){
+    if(!head || !head->next)
+        return head;
+
+    node* temp = head;
+    node* prev = nullptr;
+    node* front = nullptr;
+    while(temp){
+        front = temp->next;
+        temp->next = prev;
+        prev = temp;
+        temp = front;
+    }
+    //at the end head will be at the last node prev
+    return prev;    
+}
+
+//REVERSE A LINKEDLIST:
+//OPTIMAL:(ITERATIVE)
+node* reverseList(node* head){
+    if(!head || !head->next)
+        return head;
+
+    node* newHead = reverseList(head->next);
+    node* front = head->next;
+    front->next = head;     //changing the pointer direction to the reverse
+    head->next = nullptr;   //at every iteration last head's link will be null
+
+    return newHead;
+}
+
+//MIDDLE ELEMENT OF THE LINKEDLIST:
+//BRUTE FORCE:
+ListNode* middleNode(ListNode* head) {
+        int cnt = 0;
+        if(!head)
+            return head;
+            
+        ListNode* temp = head;
+        while(temp){
+            cnt++;
+            temp = temp->next;
+        }
+        ListNode* temp2 = head;
+        for(int i = 0; i < (cnt/2); i++){
+            temp2 = temp2->next;
+        }
+        return temp2;
+    }
+OR
+
+//BRUTE FORCE:
+node* middleOfList(node* head){
+    node* temp = head;
+    int cnt = 0;
+    while(temp){
+        cnt++;
+        temp = temp->next;
+    }
+    int midEle = (cnt/2)+1;
+    //again start from head
+    temp = head;
+    while(temp){
+        midEle--;
+        if(midEle == 0)
+            break;
+        //travel through mid element
+        temp = temp->next;    
+    }
+    return temp;
+}
+
+//OPTIMAL:
+node* middleOfList(node* head){
+    node* slow = head;
+    node* fast = head;
+    while(fast && fast->next){
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+    return slow;
+}
+
+//REVERSE A LIST
+//OPTIMAL
+ListNode* reverseList(ListNode* head){
+        if(!head || !head->next)
+            return head;
+
+        ListNode* prev = nullptr;
+        ListNode* temp = head;
+        ListNode* front = nullptr;
+
+        while(temp){
+            front = temp->next;
+            temp->next = prev;
+            prev = temp;
+            temp = front;
+        }    
+        return prev;
+    }
+
+//LINKED LIST HAS A CYCLE:
+//BRUTE FORCE:
+bool hasCycle(node* head){
+    map<node*, int> mpp;
+    node* temp = head;
+    while(temp){
+        if(mpp.find(temp) != mpp.end())
+            return true;
+
+        mpp[temp] = 1;
+        temp = temp->next;    
+    }
+    return false;
+}
+
+//OPTIMAL
+bool hasCycle(node* head){
+    node* slow = head;
+    node* fast = head;
+    while(fast && fast->next){
+        slow = slow->next;
+        fast = fast->next->next;
+        //if both collapse at one place
+        if(slow == fast)
+            return true;
+    }
+    return false;
+}
+
+//FIND THE STARTING POINT OF THE LOOP
+node* detectCycle(node* head){
+    node* slow = head;
+    node* fast = head;
+    
+    while(fast && fast->next){
+        slow = slow->next;
+        fast = fast->next->next;
+        if(slow == fast){
+            slow = head;
+            while(slow != fast){
+                slow = slow->next;
+                fast = fast->next;
+            }
+            return slow;
+        }
+    }
+    return nullptr;
+}
+
+//FIND THE LENGTH OF THE LOOP
+int findTheLength(Node* slow, Node* fast){
+    //ek count kar do pehle se, taki next ham 2nd se count kare
+    int count = 1;
+    fast = fast->next;
+    //bcz we need to follow this condition na!(slow whi pe rahega)
+    while(slow != fast){
+        fast = fast->next;//fast ko dodao and wapis collisionPoint pe laao
+        count++;
+    }
+    return count;
+}
+
+int countNodesinLoop(struct Node *head)
+{
+    Node* slow = head;
+    Node* fast = head;
+    
+    while(fast && fast->next){
+        slow = slow->next;
+        fast = fast->next->next;
+        if(slow == fast)
+            {
+                int count = findTheLength(slow,fast);
+                return count;
+            }
+    }
+    return 0;
+}
+
+//CHECK IF LL IS PALINDROM OR NOT
+//BRUTE FORCE
+bool isPalindrome(ListNode* head) {
+
+        if(!head->next)
+            return true;
+
+        stack<int> st;
+        ListNode* temp = head;
+        while(temp){
+            st.push(temp->val);
+            temp = temp->next;
+        }
+        temp = head;
+        while(temp){
+            if(temp->val != st.top())
+                return false;
+            temp = temp->next;
+            st.pop();    
+        }
+        return true;
+    }
+
+    
+
+//OPTIMAL
+ListNode* reverseList(ListNode* head){
+        if(!head || !head->next)
+            return head;
+
+        ListNode* prev = nullptr;
+        ListNode* temp = head;
+        ListNode* front = nullptr;
+
+        while(temp){
+            front = temp->next;
+            temp->next = prev;
+            prev = temp;
+            temp = front;
+        }    
+        return prev;
+    }
+
+    bool isPalindrome(ListNode* head) {
+        if(!head->next)
+            return true;
+
+        ListNode* slow = head;
+        ListNode* fast = head;
+        //finding the second half of the LL
+        while(fast->next != nullptr && fast->next->next != nullptr){
+            slow = slow->next;
+            fast = fast->next->next;
+        } 
+        //after finding it reverse it and check it
+        ListNode* newHead = reverseList(slow->next);
+        ListNode* first = head;
+        ListNode* second = newHead;
+        //always second will got exhausted
+        while(second != nullptr){
+            if(first->val != second->val){
+                newHead = reverseList(newHead);
+                return false;
+            }
+            first = first->next;
+            second = second->next;
+        }  
+        newHead = reverseList(newHead);
+        return true;
+    }
+
+//ODD EVEN LL
+//BRUTE FORCE USING ARRAY AND 2 TIME TRAVERSAL N/2 AND N/2
+
+//OPTIMAL
+node* oddEvenList(node* head){
+    node* odd = head;
+    node* even = head->next;
+    node* evenHead = head->next;
+    while(even && even->next){
+        odd->next = odd->next->next;
+        even->next = even->next->next;
+
+        odd = odd->next;
+        even = even->next;
+    }
+    odd->next = evenHead;
+    return head;
+}
+
+
+//REMOVE NTH NODE FROM THE END
+//BRUTE FORCE
+node* removeNthnode(node* head, int n){
+    if(!head)
+        return head;
+
+    int cnt = 0;
+    node* temp = head;
+    while(temp){
+        cnt++;
+        temp = temp->next;
+    }
+    //remove nth from the end... means first
+    if(cnt == n){
+        node* newHead = head->next;
+        free(head);
+        return newHead;
+    }
+    int rem = cnt-n-1;
+    temp = head;
+    while(rem){
+        rem--;
+        temp = temp->next;
+    }
+    node* deleteNode = temp->next;
+    temp->next = temp->next->next;
+    free(deleteNode);
+    return head;
+}
+
+//OPTIMAL:
+node* removeNthnode(node* head, int n){
+    if(!head)
+        return head;
+
+    node* fast = head;
+    for(int i = 0; i < n; i++)
+        fast = fast->next;
+    
+    //if n = size of LL -> means delete first element
+    if(fast == nullptr) return head->next;
+
+    node* slow = head;
+    while(fast->next){
+        slow = slow->next;
+        fast = fast->next;
+    }
+        
+    node* deleteNode = slow->next;
+    slow->next = slow->next->next;
+    free(deleteNode);                                                                        
+    return head;
+}
+
+//DELETE MIDDLE NODE:
+//OPTIMAL:
+node* deleteMiddle(node* head){
+    
+    //for one node 
+    if(!head->next){
+        node* temp = head;
+        head = nullptr;
+        free(temp);
+        return head;
+    }
+    node* slow = head;
+    node* fast = head->next->next;
+    //for 2 nodes
+    if(fast == nullptr){
+        slow = slow->next;
+        head->next = nullptr;
+        free(slow);
+        return head;
+    }
+    //for more than 2 nodes
+    while(fast && fast->next){
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+    node* deleteNode = slow->next;
+    slow->next = slow->next->next;
+    free(deleteNode);                                                                           
+    return head;
+}
+
+
+//SORT LL:
+//BURTE FORCE:
+TAKING AND ARRAY AND STORING ALL ELEMENTS AND SORT ARRAY AND AGAIN UPDATE LL
+
+//OPTIMAL: MERGE SORT IN LL
+node* findMiddle(node* head){
+
+    node* slow = head;
+    //we need to return the first mid element
+    node* fast = head->next->next;
+
+    while(fast && fast->next){
+        slow = slow->next;
+        fast = fast->next->next;
+    }    
+    return slow;
+}
+
+node* merge2LL(node* list1, node* list2){
+    node* dummyNode = new node(-1);
+    node* temp = dummyNode;
+    while(list1 && list2){
+        if(list1->data < list2->data){
+            temp->next = list1;
+            temp = list1;
+            list1 = list1->next;
+        }
+        else{
+            temp->next = list2;
+            temp = list2;
+            list2 = list2->next;
+        }
+    }
+    //for the remaining elements in the list (Merge sort)
+    if(list1)
+        temp->next = list1;
+    else
+        temp->next = list2;        
+    //because first element is -1(not required)
+    return dummyNode->next;    
+}
+
+node* sortLL(node* head){
+
+    if(!head || !head->next)
+        return head;
+
+    //set the pointers at required positions
+    node* left = head;
+    node* middle = findMiddle(head);
+    node* right = middle->next;
+    middle->next = nullptr;//it's required to break the LL
+
+    left = sortLL(left);
+    right = sortLL(right);
+
+   node* merged2 = merge2LL(left, right);
+   return merged2;
+}
+
+//SEGREGATE THE LIST: 0s, 1s, 2s
+//BRUTE FORCE:(2 PASS)
+TAKE COUNT VAR. AND INCREMENT IT WHEN FOUND AN ELEMENT
+AND THEN REPLACE THE VALUES AS PER THE SORITNG ORDER...
+
+//OPTIMAL:(1 PASS)
+node* segregateList(node* head){
+    if(!head || !head->next)
+        return head;
+
+    node* temp = head;
+    //3 Dummy nodes and its pointers
+    node* zeroHead = new node(-1);
+    node* oneHead = new node(-1);
+    node* twoHead = new node(-1);
+    node* zero = zeroHead;
+    node* one = oneHead;
+    node* two = twoHead;
+
+    while(temp){
+        if(temp->data == 0){
+            zero->next = temp;
+            zero = zero->next;
+        }
+        else if(temp->data == 1){
+            one->next = temp;
+            one = one->next;
+        }
+        else{
+            two->next = temp;
+            two = two->next;
+        }
+        temp = temp->next;
+    }
+    //linking the links
+    zero->next = (oneHead->next) ? oneHead->next : twoHead;
+    one->next = twoHead->next;
+    two->next = nullptr;
+    //new head
+    node* newHead = zeroHead->next;
+    //free up space
+    delete zeroHead;   
+    delete oneHead;   
+    delete twoHead;   
+
+    return newHead;
+}
+
+
+
+//FIND THE INTERSECTION NODE OF 2 LL:
+//BRUTE FORCE:
+ListNode *getIntersectionNode(ListNode *headA, ListNode *headB) {
+        if(!headA || !headB)
+            return nullptr;
+
+        map<ListNode*, int> mpp;
+        ListNode* temp = headA;
+        while(temp){
+            mpp[temp] = 1;
+            temp = temp->next;
+        }
+        temp = headB;
+        while(temp){
+            if(mpp.find(temp) != mpp.end())
+                return temp;
+            temp = temp->next;    
+        }
+        return nullptr;
+    }
+
+//BETTER:
+ListNode *collisionPoint(ListNode* t1, ListNode* t2, int d){
+        //t1 is for smaller and t2 is for larger list
+        while(d){
+            d--;
+            t2 = t2->next;
+        }
+        while(t1 != t2){
+            t1 = t1->next;
+            t2 = t2->next;
+        }
+        return t1;
+        //we can return any of them t1 or t2.
+    }
+
+    ListNode *getIntersectionNode(ListNode *headA, ListNode *headB) {
+        if(!headA || !headB)
+            return nullptr;
+
+        ListNode* t1 = headA;
+        ListNode* t2 = headB;
+        int n1 = 0, n2 = 0;
+        while(t1){
+            n1++;
+            t1 = t1->next;
+        }
+        while(t2){
+            n2++;
+            t2 = t2->next;  
+        }
+        if(n1 < n2)
+            return collisionPoint(headA, headB, n2-n1);
+        else
+            return collisionPoint(headB, headA, n1-n2);    
+    }
+
+//OPTIMAL:
+ListNode *getIntersectionNode(ListNode *headA, ListNode *headB) {
+        if(!headA || !headB)
+            return nullptr;
+
+        ListNode* t1 = headA;
+        ListNode* t2 = headB;
+
+        while(t1 != t2){
+            t1 = t1->next;
+            t2 = t2->next;
+
+            if(t1 == t2)
+                return t1;
+            //step for the distance will be counted here
+            if(t1 == nullptr)
+                t1 = headB;
+            if(t2 == nullptr)
+                t2 = headA;
+        }
+        return t1;
+    }
+
+
+
+//ADD ONE IN THE LIST(LAST):
+//APPROACH-1:(ITERATIVE)
+node* addOne(node* head){
+    head = reverseList(head);
+    node* temp = head;
+    int carry = 1;
+    while(temp){
+        temp->data += carry;
+        if(temp->data < 10){
+            carry = 0;
+            break;
+        }
+        else{
+            temp->data = 0;
+            carry = 1;
+        }
+        temp = temp->next;
+    }
+    head = reverseList(head);
+    if(carry == 1){
+        node* newNode = new node(1,head);
+        head = newNode;
+    }
+    return head;
+}
+
+//APPROACH-2:(BACKTRACKING)
+int addHelper(node* temp){
+    if(!temp)
+        return 1;
+
+    int carry = addHelper(temp->next);
+    temp->data += carry;
+    if(temp->data < 10)     
+        return 0;
+    temp->data = 0;
+    return 1;
+}
+
+node* addOne(node* head){
+    int carry = addHelper(head);
+    if(carry == 1){
+        node* newNode = new node(1,head);
+        head = newNode;
+    }
+    return head;
+}
+
+
+
+//ADD 2 NUMBERS IN 2 LISTS:
+ListNode* addTwoNumbers(ListNode* l1, ListNode* l2) {
+        ListNode* dummyNode = new ListNode(-1);
+        ListNode* curr = dummyNode;
+        ListNode* temp1 = l1;
+        ListNode* temp2 = l2;
+        int carry = 0;
+        while(temp1 || temp2){
+            int sum = carry;
+            if(temp1) sum += temp1->val;
+            if(temp2) sum += temp2->val;
+            ListNode* newNode = new ListNode(sum % 10);
+            carry = sum / 10;
+
+            curr->next = newNode;
+            curr = curr->next;
+
+            if(temp1) temp1 = temp1->next;
+            if(temp2) temp2 = temp2->next;
+        }
+        if(carry){
+            ListNode* newNode = new ListNode(1);
+            curr->next = newNode;
+        }
+        return dummyNode->next;
+    }
+
+
+//DELETE ALL OCCURANCE OF KEY:
+void deleteAllOccurOfX(struct Node** head, int x) {
+        // Write your code here
+        Node* temp = *head;
+        while(temp){
+            if(temp->data == x){
+                if(temp == *head)
+                    *head = temp->next;
+                    
+                Node* prevNode = temp->prev;
+                Node* nextNode = temp->next;
+                
+                if(nextNode) nextNode->prev = prevNode;
+                if(prevNode) prevNode->next = nextNode;
+                
+                delete temp;
+                temp = nextNode;
+        }
+        else{
+            temp = temp->next;
+        }
+    }
+}
+
+
+//REMOVE DUPLICATES FROM THE LIST: (SLL)
+ListNode* deleteDuplicates(ListNode* head) {
+        if(!head || !head->next)
+            return head;
+
+        ListNode* temp = head;
+
+        while(temp->next){
+            if(temp->val == temp->next->val){
+                ListNode* duplicate = temp->next;
+               temp->next = temp->next->next;
+               delete duplicate;    
+            }
+            else{
+                temp = temp->next;
+            }
+        }
+        return head;
+    }
+
+
+//REMOVE DUPLICATES FROM THE LIST: (DLL)
+node* removeDuplicate(node* head){
+    if(!head || !head->next)
+        return head;
+
+    node* temp = head;
+
+    while(temp && temp->next){
+        if(temp->data == temp->next->data){
+            node* nextNode = temp->next->next;
+            delete temp->next;
+            temp->next = nextNode;
+            //By chance if nextNode is null, so it's required
+            if(nextNode)
+                nextNode->prev = temp;
+        }
+        else{
+            temp = temp->next;
+        }
+    }
+    return head;
+}
+
+//FIND THE PAIR WITH SUM:
+vector<pair<int, int>> findPairsWithGivenSum(Node *head, int target)
+    {
+        vector<pair<int, int>> ans;
+        Node* left = head;
+        while(left->next)
+            left = left->next;
+        
+        Node* right = left;
+        left = head;
+        
+        while(left->data < right->data){
+            
+            if(left->data + right->data == target){
+                ans.push_back({left->data, right->data});
+                left = left->next;
+                right = right->prev;
+            }
+            else if(left->data + right->data > target){
+                right = right->prev;
+            }    
+            else{
+                left = left->next;
+            }
+        }
+        return ans;
+    }

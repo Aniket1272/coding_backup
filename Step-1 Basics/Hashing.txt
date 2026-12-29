@@ -1,0 +1,147 @@
+//HASHING:
+
+//BASIC PROG. FOR COUNTING THE FREQUENCY OF NUMBERS IN THE ARRAY:
+
+#include<bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    int arr[n];
+    for(int i = 0;i < n; i++) cin >> arr[i];// array input
+    
+    //precompute
+    int hash[13] = {0}; 
+    for(int i = 0; i < n; i++){
+        hash[arr[i]] += 1;
+    }
+
+    int q;
+    cin >> q;
+    for(int i = 0; i < q; i++){
+        int number;
+        cin >> number;
+        //fetch
+        cout << hash[number] << endl;
+    }
+}
+
+
+
+//USING MAP:
+int n;
+    cin >> n;
+    int arr[n];
+    for(int i = 0;i<n;i++) {
+        cin >> arr[i];
+    }
+
+    //Precompute
+    map<int, int> mpp;
+    for(int i = 0;i<n;i++) {
+        mpp[arr[i]]++;
+    }
+
+    int q;
+    cin >> q;
+    while(q--) {
+        int num;
+        cin >> num;
+        //Fetch
+        cout << mpp[num] << endl; 
+    }
+
+
+//FOR COUNTING THE FREQUENCY OF  CHARACTERS IN STRING: (FOR SMALL OR CAPITAL)
+//For capital use 'A' instead of 'a'
+
+#include<bits/stdc++.h>
+using namespace std;
+
+int main(){
+    string s;
+    cin >> s;//stirng input
+    
+    //Precompute
+    int hash[26] = {0}; 
+    for(int i = 0; i < s.size(); i++){
+        hash[s[i] - 'a'] += 1;
+    }
+
+    int q;
+    cin >> q;
+    for(int i = 0; i < q; i++){
+        char c;
+        cin >> c;
+        //Fetch
+        cout << hash[c - 'a'] << endl;
+    }
+}
+
+//For All Alphabets
+    
+//Precompute
+    int hash[256] = {0}; 
+    for(int i = 0; i < s.size(); i++){
+        hash[s[i]] += 1;
+    }
+
+    int q;
+    cin >> q;
+    for(int i = 0; i < q; i++){
+        char c;
+        cin >> c;
+        //Fetch
+        cout << hash[c] << endl;
+    }
+}
+
+
+
+//USING MAP:
+
+ //Precompute
+    map<char, int> mpp;
+    for(int i = 0;i<str.length();i++) {
+        mpp[str[i]]++;
+    }
+
+    int q;
+    cin >> q;
+    while(q--) {
+        char ch;
+        cin >> ch;
+        //Fetch
+        cout << mpp[ch] << endl; 
+    }
+
+//FOR ITERATIONS WE CAN ADD BELOW CODE:
+//Iterations
+    for(auto it: mpp){
+        cout << it.first << " --> " << it.second <<endl;
+    }
+
+
+//COUNTING FREQUENCIES OF ARRAY ELEMENTS --> (IMP)
+void frequencyCount(vector<int>& arr,int N, int P)
+    { 
+        // code here
+        int hash[N+1] = {0};
+        if(N == 1){
+            if(arr[0] > N)
+                arr[0] = 0;
+            //else it will return org array
+            return;    
+        } 
+    
+        for(int i = 0; i < N; i++){
+            if(arr[i] <= N)
+                hash[arr[i]] += 1;
+        }
+              
+        for(int i = 1; i <= N; i++)
+            arr[i-1] = hash[i];
+        
+        return;
+    }

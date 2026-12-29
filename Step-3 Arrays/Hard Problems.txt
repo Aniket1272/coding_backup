@@ -1,0 +1,136 @@
+//CALCULATING THE NcR:
+int funNcR(int n, int r){
+    int res = 1;
+    r = n % r;
+    for(int i = 0; i < r; i++){
+        res = res * (n-i);
+        res = res / (i+1);
+    }
+    return res;
+}
+
+//PASCAL'S TRIANGLE:
+//later on...
+
+//MAJORITY PROBLEM:(BETTER APPORACH)
+vector<int> majorityElement(vector<int>& nums) {
+        int maxSize = nums.size()/3;
+        vector<int> ans;
+        unordered_map<int,int>mp;
+        for(int i = 0; i < nums.size(); i++){
+            mp[nums[i]]++;   //if the element new then automatically set it value as 1
+        }
+        for(auto it : mp){
+            if(it.second > maxSize)
+                ans.push_back(it.first);
+        }
+        return ans;
+    }
+
+//MAJORITY PROBLEM:(OPTIMAL)[space optimized...]
+vector<int> majorityElement(vector<int>& nums) {
+        int n = nums.size();
+        int ele1 = INT_MIN, ele2 = INT_MIN;
+        int c1 = 0, c2 = 0;
+        for(int i = 0; i < n; i++){
+            if(c1 == 0 && ele2 != nums[i]){
+                c1 = 1;
+                ele1 = nums[i];
+            }
+            else if(c2 == 0 && ele1 != nums[i]){
+                c2 = 1;
+                ele2 = nums[i];
+            }
+            else if(ele1 == nums[i])    c1++;
+            else if(ele2 == nums[i])    c2++;  
+            else
+                c1--, c2--;      
+        }
+        vector<int> ans;
+        int minSize = n/3 + 1;
+        //manual check for [n/3] is require, not always we find 2 ele. [n/3]
+        c1 = 0,c2 = 0;//making them again 0 to verify
+        for(int i = 0; i < n; i++){
+            if(nums[i] == ele1) c1++;
+            if(nums[i] == ele2) c2++;
+        }
+        if(c1 >= minSize)    ans.push_back(ele1);
+        if(c2 >= minSize)    ans.push_back(ele2);
+
+        return ans;
+    }
+
+
+//3SUM:(BETTER)
+vector<vector<int>> threeSum(vector<int>& nums) {
+        set<vector<int>> st;//for storing unique vecors for the ans
+        for(int i = 0; i < nums.size(); i++){
+            set<int> hashSet;
+            for(int j = i+1; j < nums.size(); j++){
+                int third = -(nums[i] + nums[j]);
+                if(hashSet.find(third) != hashSet.end()){
+                    vector<int> temp = {nums[i], nums[j], third};
+                    sort(temp.begin(), temp.end());
+                    st.insert(temp);
+                }
+                hashSet.insert(nums[j]);
+            }
+        }
+        //storing the final ans. in the desired format and return
+        vector<vector<int>> ans (st.begin(), st.end());
+        return ans;
+    }
+
+
+//3SUM:(OPTIMAL)    
+vector<vector<int>> threeSum(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        vector<vector<int>> ans;
+        int n = nums.size();
+        for(int i = 0; i < n; i++){
+           //for updating the i's value (always go to the new value)
+           if(i > 0 && nums[i] == nums[i-1]) continue;
+           //after i is set, then after we'll set j and k
+            int j = i+1;
+            int k = n-1;
+            
+            while(j < k){
+                int sum = nums[i] + nums[j] + nums[k];
+                //sum<0,so we need to increas the sum
+                if(sum < 0)
+                    j++;
+                //sum>0, we need to decreast the sum    
+                else if(sum > 0)    
+                    k--;
+                //we find our 3Sum
+                else{
+                    //store the ans and add it, this will be always in sorted manner
+                    vector<int> temp = {nums[i], nums[j], nums[k]};
+                    ans.push_back(temp);
+                    //need to update the j and k for new 3Sum
+                    j++, k--;
+                    //till we reach to the new values of j and k,
+                    //and also till then they didn't cross each other
+                    while(j < k && nums[j] == nums[j-1])    j++;
+                    while(j < k && nums[k] == nums[k+1])    k--;
+                }    
+            }
+        }
+        return ans;
+    }
+
+
+
+//MERGE 2 SORTED ARRAY:
+void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {
+       int i = m-1;
+       int j = n-1;
+       int k = m+n-1;
+
+       while(j >= 0){
+        if(i >= 0 && nums1[i] > nums2[j])
+            nums1[k--] = nums1[i--];
+        else
+            nums1[k--] = nums2[j--];    
+       }
+    }

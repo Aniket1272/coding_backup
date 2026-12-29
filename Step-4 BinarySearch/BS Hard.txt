@@ -1,0 +1,106 @@
+//BOOK ALLOCATION
+
+    import java.util.ArrayList;
+    public class Solution {
+
+        public static int countStudents(ArrayList<Integer>arr, int pages) {
+            int students = 1;
+            long pagesStudents = 0;
+            for(int i = 0; i < arr.size(); i++) {
+                //If pages are under the barrier then give this book to the same student.
+                if(pagesStudents + arr.get(i) <= pages) {
+                    pagesStudents += arr.get(i);
+                }
+                //If pages exceeds the barrier then Allocate the book to a new student(student++) 
+                // and start counting pages for that student from the current book.    
+                else {
+                    students += 1;
+                    pagesStudents = arr.get(i);
+                }
+            }
+            return students;
+        }
+
+        public static int findPages(ArrayList<Integer> arr, int n, int m) {
+            if(m > n)
+                return -1;
+            //Check the NOTES below:
+            int low = arr.stream().max(Integer::compare).get();
+            int high = arr.stream().mapToInt(Integer::intValue).sum();
+            
+            while(low <= high) {    
+                int mid = (low + high) / 2;
+                int students = countStudents(arr, mid);
+                if(students > m) {
+                    low = mid + 1;
+                }
+                else {
+                    high = mid - 1;
+                }
+            }
+            return low;
+        }
+    }
+
+    //NOTES:
+    //or we could have done by using this line:
+            //int low = Collections.max(arr); 
+            int low = arr.stream().max(Integer::compare).get();
+        
+            int high = arr.stream().mapToInt(Integer::intValue).sum();
+            /*
+            Or we can write like this in case of lambdas instead of method reference
+            int low = nums.stream()
+                .max((a, b) -> Integer.compare(a, b))
+                .get();
+
+            int high = nums.stream()
+                .mapToInt(num -> num.intValue())
+                .sum();
+            */ 
+            /* 
+            or we could have done like below in traditional way 
+                int sum = 0;
+                for (int num : list) {
+                    sum += num;
+                }
+            */
+
+//SPLIT ARRAY LARGEST SUM
+    //OPTIMAL
+    class Solution {
+        public int countSubarrays(int [] nums, int maxAllowedSum) {
+            int subarrayCount = 1;
+            int currentSubarraySum = 0;
+
+            for(int i = 0; i < nums.length; i++) {
+                if(currentSubarraySum + nums[i] <= maxAllowedSum) {
+                    currentSubarraySum += nums[i];
+                }
+                else {
+                    subarrayCount += 1;
+                    currentSubarraySum = nums[i];
+                }
+            }
+            return subarrayCount;
+        }
+
+        public int splitArray(int[] nums, int k) {
+            int low = Arrays.stream(nums).max().getAsInt();
+            int high = Arrays.stream(nums).sum();
+            
+            while(low <= high) {
+                int mid = (low + high) / 2;
+                int subArray = countSubarrays(nums, mid);
+                if(subArray > k) {
+                    low = mid + 1;
+                }
+                else {
+                    high = mid - 1;
+                }
+            }
+            return low;
+        }
+    }
+
+//

@@ -1,0 +1,432 @@
+RECURSION:
+
+//PRINT N TO 1 :
+
+void printNum(int n)
+{
+  if(n==0) return;
+  cout<<n<<" ";
+  printNum(n-1);  
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+    int n;
+    cin>>n;
+    printNum(n);  
+    return 0;
+}
+
+//PRINT N TO 1 : (WITH BACKTRACKING)
+
+void printNum(int i,int n)
+{
+  if(i<1) return;
+  cout<<i<<" ";
+  printNum(i-1,n);  
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+    int n;
+    cin>>n;
+    printNum(n,n);  
+    return 0;
+}
+
+void printNum(int n,int i)
+{
+  if(i>n) return;
+  cout<<i<<" ";
+  printNum(n,i+1);  
+}
+
+//PRINT 1 TO N :
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+    int n;
+    cin>>n;
+    printNum(n,1);  
+    return 0;
+}
+
+//PRINT 1 TO N : (WITH BACKTRACKING)
+
+void printNum(int n,int i)
+{
+  if(i<1) return;
+  printNum(n,i-1);
+  cout<<i<<" "  ;
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+    int n;
+    cin>>n;
+    printNum(n,n);  
+    return 0;
+}
+
+//CODING NINJA : 1 = RETURN AN ARRAY OF INPUT N ( 1 TO N)
+
+#include<bits/stdc++.h>
+using namespace std;
+
+vector<int>& fun(vector<int> &ans, int x, int i=1)//default parameter will use when we have lesser arguments passed in formal parameter
+{
+    if(x==i){
+        ans.push_back(x);//last element add kar k return kar do so ek iteration kam lagega.
+        return ans;
+    }
+    ans.push_back(i);
+    fun(ans, x, i+1);// here it will not use default parameter
+}
+
+vector<int> printNos(int x) {
+    // Write Your Code Here
+    vector<int> ans;
+    fun(ans,x);// in this case we have passed lesser parameters so it will use default one
+    return ans;
+
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+    int n;
+    vector<int>vtr;
+    cin>>n;
+    vtr=printNos(n); 
+    for(auto it:vtr)
+      cout<<it<<" "; 
+    return 0;
+}
+
+//CODING NINJA : 2 = PRINT NAME N TIMES
+
+vector<string>& fun(vector<string> &ans,int n, int i=1)
+{
+    if(i==n){
+        ans.push_back("name");
+        return ans;
+    }
+    ans.push_back("name");
+    fun(ans,n,i+1);
+}
+
+vector<string> printName(int n){
+    vector<string> ans;
+    fun(ans,n);
+    return ans;
+
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+
+    int n;
+    vector<string> str;
+    cin>>n;
+    str=printName(n);
+
+    for(int i=0;i<str.size();++i)
+        cout<< str[i]<<endl;
+    return 0;
+}
+
+//SUM OF FIRST N NUMBERS:O(1)
+
+int sumNo(int x){
+    if(x==0) return 0;
+    return x + sumNo(x-1); //or we can use (x*(x+1))/2; more optimal (O(1))
+}
+
+//SUM OF N NUMBERS USING RECURSION:(NORMAL RECURSION)//RECURSIVE
+#include<bits/stdc++.h>
+using namespace std;
+
+int sumNo(int n){
+    if(n == 0){
+        return 0;
+    }
+    return n + sumNo(n-1);
+}
+
+int main(){
+    int n,ans=0;
+    cin >> n;
+    ans = sumNo(n); 
+    cout << ans;
+    return 0;
+}
+
+//SUM OF N NUMBERS USING RECURSION:(TAIL RECURSION)//PARAMETERIZED
+#include<bits/stdc++.h>
+using namespace std;
+
+int sumNo(int n, int x){
+    if(n == 0){
+        return x;
+    }
+    sumNo(n-1, x+n);
+}
+
+int main(){
+    int n,ans=0;
+    cin >> n;
+    ans = sumNo(n,0); 
+    cout << ans;
+    return 0;
+}
+
+//Factorial:
+
+int fact(int x){
+    if(x==0) return 1;
+    return x * fact(x-1);
+}
+
+//CODING NINJA : 3 = FACTORIAL NUMBERS NOT GREATER THAN N:
+
+vector<int> fact(int x){
+    vector<int> fact2;
+    int ans=1,i=1;
+    while(ans<=x)
+    {
+        fact2.push_back(ans);
+        i++;
+        ans*=i;
+    }
+    return fact2;
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+
+    int n;
+    vector<int> factNo;
+    cin>>n;
+    factNo = fact(n);
+    for(int i=0; i<factNo.size();i++)
+        cout<< factNo[i] << " ";
+    return 0;
+}
+
+
+//GFG: FACTORIAL (SAME AS ABOVE)
+vector<long long> fact(int x){
+    vector<long long> fact2;
+    int ans=1, i=1;
+    while(ans <= x)
+    {
+        fact2.push_back(ans);
+        i++;
+        ans *= i;
+    }
+    return fact2;
+}
+
+int main(){
+    int n;
+    cin >> n;
+    vector<long long>ans;
+    ans = fact(n); 
+    for(auto it : ans){
+        cout << it << " ";
+    }
+    return 0;
+}
+
+
+//BASIC REVERSE AND ARRAY-1:
+#include<bits/stdc++.h>
+using namespace std;
+
+void reverse(int arr[], int l, int r){
+    if(l >= r) return;
+    swap(arr[l],arr[r]);
+    reverse(arr,l+1,r-1); 
+}
+
+int main(){
+    int n;
+    cin >> n;
+    int arr[n];
+    int l = 0, r = n-1;
+    for(int i = 0; i < n; i++) cin >> arr[i];
+    reverse(arr,l,r);
+    for(int i = 0; i <n; i++) cout << arr[i] << " ";
+    return 0;
+}
+
+
+
+//CODING NINJA : 4 = REVERSE AN ARRAY
+
+#include<bits/stdc++.h>
+using namespace std;
+
+ vector<int> revArray(int n, vector<int> &ans){
+    for(int i = 0; i<=n; i++){
+    if(i >= n/2) break;  //if i cross the middle point or reach at middle
+    swap(ans[i], ans[n-i-1]);
+    }
+    return ans;
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+
+    int n,a;
+    vector<int> array;
+    cin>>n;
+    for(int i=0;i<n;i++)
+    {
+        cin>>a;
+        array.push_back(a);
+    }
+    revArray(n, array);
+    cout<< "After reverse:\n";
+    for(int i=0; i<array.size();i++)
+        cout<< array[i] << " ";
+    return 0;
+}
+
+//PALINDROM OR NOT:
+#include<bits/stdc++.h>
+using namespace std;
+
+bool checkPal(string &str, int i=0) {
+    int n = str.length();
+    if(i>=n/2) return true;
+    if(str[i] != str[n-i-1]) return false;
+    checkPal(str,i+1);
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+
+    string str;
+    bool ans;
+    cin>>str;
+    ans = checkPal(str);
+    if(ans == false) cout<<"not palindrom\n";
+    else cout<<"palindrom\n";
+    cout<<ans;
+    return 0;
+}
+
+
+//LEET CODE 125. VALID PALINDROM:
+#include<bits/stdc++.h>
+using namespace std;
+
+bool chekcPal(string s){
+    int i = 0, j = s.size() - 1;//j pointing to the last index of the string
+    while(i < j){
+        //written to skip the non-alphanumeric numbers from begining
+        if(!isalnum(s[i])) i++;
+        
+        //written to skip the non-alphanumeric numbers from the ending
+        else if(!isalnum(s[j])) j--;
+        
+        //check that from the last and first the characters are same or not
+        else if(tolower(s[i]) != tolower(s[j])) 
+            return false;
+
+        //move forward to next index from both the side    
+        else 
+        {
+            i++; 
+            j--;
+        }
+    }
+    return true;
+}
+
+int main(){
+    string s = "A man, a plan, a canal: Panama";
+    //getline(cin, s);
+    bool ans;
+    ans = chekcPal(s);
+    cout << ans;
+    return 0;
+}
+
+//NTH FIBONACCI NUMBER:(BASIC)
+#include<bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n,t1=0,t2=1,t3 = 0;
+    cin >> n;
+    for(int i = 2; i < n ; i++)
+    {
+        t3 = t1 + t2;
+        t1 = t2;
+        t2 = t3;
+    }
+    cout << t3;
+    return 0;
+}
+
+//PRINT FIBONACII :
+#include<bits/stdc++.h>
+using namespace std;
+
+vector<int> fibo(int n){
+    vector<int> ans;
+    int n1=0,n2=1,temp;
+    ans.push_back(n1);
+    for(int i=1;i<n;i++){
+        ans.push_back(n2);
+        temp=n1;
+        n1=n2;
+        n2=temp+n1;
+    } 
+    return ans;
+
+}
+
+int main(){
+    #ifndef ONLINE_JUDGE
+        freopen("input.txt","r", stdin);
+        freopen("output.txt","w", stdout);
+    #endif
+
+    int n;
+    vector<int> fnum;
+    cin>>n;
+    fnum = fibo(n);
+    for(int i=0;i<fnum.size();i++){
+        cout<<fnum[i]<< " ";
+    }
+    return 0;
+}

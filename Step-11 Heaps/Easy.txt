@@ -1,0 +1,54 @@
+//PRIORITY QUEUE USING STL:
+int main(){
+    priority_queue<int> pq;//Default it's maxheap, max. ele. always on the top
+    //make -ve for ascending order
+    pq.push(-5);
+    pq.push(-15);
+    pq.push(-25);
+    cout << pq.size() << endl;
+    while(!pq.empty()){
+        cout << -1*pq.top() << " ";// for ascending order
+        pq.pop();
+    }
+    return 0;
+}
+
+
+//FIND KTH LARGEST ELEMENT:
+int findKthLargest(vector<int>& nums, int k) {
+        priority_queue<int> pq;
+        int flag = 0;
+        for(int i = 0; i < k; i++){
+            pq.push(-nums[i]);//for behaviour of min. heap(smaller on the top)
+        //eg. we want = 10 20 30 --> But using STL we get = 30 20 10
+        //so do -ve --> so we can get = -10 -20 -30. (-10 > -20 > -30)
+        }
+        for(int i = k; i < nums.size(); i++){
+            // so at the comparison we can find the larger one
+            if(-pq.top() < nums[i]){
+                pq.pop();
+                pq.push(-nums[i]); //keep adding -ve elements only to maintain its behaviour
+            }
+        }
+        return -pq.top();// at last return the ans. by giving -ve sign
+    }
+
+
+    //FIND KTH SMALLEST ELEMENT:
+     int kthSmallest(vector<int> &arr, int k) {
+        // code here
+        priority_queue<int> pq;
+        for(int i = 0; i < k; i++){
+            pq.push(arr[i]);            
+        }
+        for(int i = k; i < arr.size(); i++){
+            if(pq.top() > arr[i]){
+                pq.pop();
+                pq.push(arr[i]);
+            }
+        }
+        return pq.top();
+    }
+
+    //NOTE:
+    FOR FINDING SMALLEST ELEMENT MAX HEAP IS USED AND FOR FINDING LARGEST ELEMENT MIN HEAP IS USED

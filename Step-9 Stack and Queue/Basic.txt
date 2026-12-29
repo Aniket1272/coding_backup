@@ -1,0 +1,257 @@
+//STACK USING ARRAY:
+class MyStack
+{
+private:
+    int arr[1000];
+    int top;
+public:
+    MyStack(){top=-1;}
+    int pop();
+    void push(int);
+};
+void MyStack ::push(int x) {
+    // Your Code
+    if(top >= 1000)
+        return;
+        
+    arr[++top] = x;
+}
+// Function to remove an item from top of the stack.
+int MyStack ::pop() {
+    // Your Code
+    if(top == -1)
+        return top;
+        
+    return arr[top--];    
+}
+
+
+//QUEUE USING ARRAY:
+//Function to push an element x in a queue.
+void MyQueue :: push(int x)
+{
+        // Your Code
+        if(rear >= 100005)
+            return;
+            
+        arr[++rear] = x;     
+}
+//Function to pop an element from queue and return that element.
+int MyQueue :: pop()
+{
+        // Your Code     
+        if(front == rear)
+            return -1;
+        
+        return arr[++front];        
+}
+
+
+//STACK USING LL:
+class MyStack {
+  private:
+    StackNode *top;
+
+  public:
+    void push(int x) {
+        // code here
+        StackNode* node = new StackNode(x);
+        node->next = top;
+        top = node;
+    }
+
+    int pop() {
+        // code here
+        if(top == nullptr)
+            return -1;
+            
+        StackNode* temp = top;
+        int poppedData = top->data;
+        top = top->next;
+        delete temp;
+        
+        return poppedData;
+    }
+
+    MyStack() { top = NULL; }
+};
+
+
+//QUEUE USING LL:
+//Function to push an element into the queue.
+void MyQueue:: push(int x)
+{
+        // Your Code
+        QueueNode* node = new QueueNode(x);
+        if(rear == nullptr){
+            rear = front = node;
+            return;
+        }
+        else{
+            rear->next = node;
+            rear = node;
+        }
+            
+}
+
+//Function to pop front element from the queue.
+int MyQueue :: pop()
+{
+        // Your Code 
+        if(front == nullptr)
+            return -1;
+        
+        QueueNode* temp = front;
+        int poppedData = front->data; 
+        
+        front = front->next;
+        //edge case for the last element
+        if(front == nullptr)
+            rear = nullptr;
+            
+        delete temp;
+    
+        return poppedData;
+}
+
+
+//STACK USING QUEUES:
+class MyStack {
+public:
+    queue<int> q;
+    MyStack() {
+
+    }
+    
+    void push(int x) {
+        int s = q.size();
+        q.push(x);
+
+        for(int i = 0; i < s; i++){
+            q.push(q.front());
+            q.pop();
+        }
+    }
+    
+    int pop() {
+        int topElement = q.front();
+        q.pop();
+        return topElement;
+    }
+    
+    int top() {
+        return q.front();
+    }
+    
+    bool empty() {
+        return q.empty();
+    }
+};
+
+
+//QUEUE USING STACK:
+class MyQueue {
+public:
+    stack<int> st;
+    stack<int> st2;    
+    MyQueue() {
+    }
+    
+    void push(int x) {
+        while(!st.empty()){
+            st2.push(st.top());
+            st.pop();
+        }
+        st.push(x);
+        while(!st2.empty()){
+            st.push(st2.top());
+            st2.pop();
+        }
+    }
+    
+    int pop() {
+        int popped = st.top();
+        st.pop();
+        return popped;
+    }
+    
+    int peek() {
+        return st.top();
+    }
+    
+    bool empty() {
+        return !st.size();
+    }
+};
+
+
+//BALANCED PARANTHESIS:
+bool isValid(string s) {
+        stack<char>st;
+        for(int i = 0; i < s.size(); i++){
+            if(s[i] == '(' || s[i] == '[' || s[i] == '{')
+                st.push(s[i]);
+            else{
+                if(st.empty())  return false;
+                //store the top for comparing further
+                char ch = st.top();
+                if((s[i] == ')' && ch == '(') || (s[i] == ']' && ch == '[') || (s[i] == '}' && ch == '{'))
+                    st.pop();
+                else
+                    return false;    
+            }    
+        }
+        return st.empty();
+    }
+    
+
+//MIN STACK:(NEW_VAL = 2*VAL - MINI)
+#include<bits/stdc++.h>
+class MinStack {
+public:
+    stack<long long>st;
+    long long mini;
+    MinStack() {
+        while (st.empty() == false) st.pop();
+        mini = INT_MAX;
+    }
+    
+    void push(long long val) {
+        if(st.empty()){
+            st.push(val);
+            mini = val;
+        }
+        else{
+            if(val >= mini)  //no need to update mini
+                st.push(val);
+            else{
+                st.push(2*val - mini);
+                mini = val;
+            }    
+        }
+    }
+    
+    void pop() {
+        if(st.empty())
+            return;
+        long long x = st.top();
+        st.pop();
+        if(x < mini)
+            mini = 2*mini - x;    
+    }
+    
+    int top() {
+        if(st.empty())  return -1;
+        long long x = st.top();
+        //if stack value is modified
+        if(x < mini) 
+            return mini;
+        //if stack value is not modified (return the org. top whatever it was)
+        else
+            return x;       
+    }
+    
+    int getMin() {
+        return mini;
+    }
+};    

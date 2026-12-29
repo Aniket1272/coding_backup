@@ -1,0 +1,170 @@
+// LRU cache: C++:
+    class LRUCache {
+    public:
+        class node{
+            public:
+            int key;
+            int val;
+            node* next;
+            node* prev;
+
+            node(int _key, int _val){
+                key = _key;
+                val = _val;
+            }
+        };
+
+        node* head = new node(-1,-1);
+        node* tail = new node(-1,-1);
+
+        int cap;
+        unordered_map <int, node*> mpp;
+
+        LRUCache(int capacity) {
+            cap = capacity;
+            head->next = tail;
+            tail->prev = head;
+        }
+        //insert after the head
+        void addnode(node* newnode){
+            node* temp = head->next;
+            newnode->next = temp;
+            newnode->prev = head;
+            head->next = newnode;
+            temp->prev = newnode;
+        }
+        //delete before the tail
+        void deleteNode(node* delnode){//tail k pehle wala node hi paas hoga yaha pe
+            node* delnext = delnode->next;//node at prev of org. node
+            node* delprev = delnode->prev;//node at next of org. node
+            delprev->next = delnext;
+            delnext->prev = delprev;
+        }
+
+        //save the value, delete the node & value and add at the front
+        int get(int key_) {
+            //if we find the value
+            if(mpp.find(key_) != mpp.end()){
+                //save the ans
+                node* resnode = mpp[key_];//we need to point the node in the map na!!
+                int res = resnode->val;//stored the ans;
+
+                //moving the node at the front
+                mpp.erase(key_);
+                deleteNode(resnode);
+
+                addnode(resnode);
+                mpp[key_] = head->next;//updating the value, which is front of the cache
+
+                return res;
+            }
+            //if didn't find the value
+            return -1;
+        }
+        
+        void put(int key_, int value) {
+            //if we find the value (key already exists)
+            if(mpp.find(key_) != mpp.end()){
+                node* existnode = mpp[key_];
+                mpp.erase(key_);//always erase for new updated value
+                deleteNode(existnode);
+            }
+            //if above if executes then this if never executes
+            //it's new value and checking for the size
+            if(mpp.size() == cap){
+                mpp.erase(tail->prev->key);//if cap is full then we'll remove the last ele.
+                deleteNode(tail->prev);
+            }
+            //add the node with the updated value or new entire new node
+            addnode(new node(key_, value));
+            mpp[key_] = head->next;//new element will be at front
+        }
+    };
+
+    /**
+    * Your LRUCache object will be instantiated and called as such:
+    * LRUCache* obj = new LRUCache(capacity);
+    * int param_1 = obj->get(key);
+    * obj->put(key,value);
+    */
+
+// LRU cache: Java:
+
+    class Node {
+        int key;
+        int val;
+        Node prev;
+        Node next;
+
+        public Node(int key,int val) {
+            this.key = key;
+            this.val = val;
+            this.prev = null;
+            this.next = null;
+        }
+    }
+
+    class LRUCache {
+
+        private int cap;
+        private HashMap<Integer, Node> cache;
+        private Node left;
+        private Node right;
+
+        public LRUCache(int capacity) {
+            this.cap = capacity;
+            this.cache = new HashMap<>();
+            this.left = new Node(0,0);
+            this.right = new Node(0,0);
+            this.left.next = this.right;
+            this.right.prev = this.left;
+        }
+
+        public void remove(Node node) {
+            Node prev = node.prev;
+            Node nxt = node.next;
+            prev.next = nxt;
+            nxt.prev = prev;
+        }
+
+        public void insert(Node node) {
+            Node prev = this.right.prev;
+            prev.next = node;
+            node.prev = prev;
+            node.next = this.right;
+            this.right.prev = node;
+        }
+        
+        public int get(int key) {
+            if(cache.containsKey(key)) {
+                Node node = cache.get(key);
+                remove(node);
+                insert(node);
+                return node.val;
+            }
+            return -1;  
+        }
+        
+        public void put(int key, int value) {
+            if(cache.containsKey(key)) {
+                remove(cache.get(key));
+            }
+            Node newNode = new Node(key, value);
+            cache.put(key, newNode);
+            insert(newNode);
+
+            if(cache.size() > cap) {
+                Node lru = this.left.next;
+                remove(lru);
+                cache.remove(lru.key);
+            }
+            
+        }
+    }
+
+    /**
+    * Your LRUCache object will be instantiated and called as such:
+    * LRUCache obj = new LRUCache(capacity);
+    * int param_1 = obj.get(key);
+    * obj.put(key,value);
+    */

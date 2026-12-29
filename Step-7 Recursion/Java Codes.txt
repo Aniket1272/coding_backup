@@ -1,0 +1,276 @@
+// PRINT ALL SUBSEQUENCES:     
+    import java.util.ArrayList;
+    import java.util.List;
+    import java.util.Scanner;
+
+    public class practice {
+        public static void main(String[] args) {
+            int n;
+            Scanner sc = new Scanner(System.in);
+            n = sc.nextInt();
+            int arr[] = new int[n];
+            for (int i = 0; i < n; i++) {
+                arr[i] = sc.nextInt();
+            }
+            // int k = sc.nextInt();
+            sc.close();
+            List<Integer> ds = new ArrayList<>();
+            printSubsequeneces(0, ds, n, arr);
+            // for(int i : ds) {
+            // System.out.println(i);
+            // }
+        }
+
+        public static void printSubsequeneces(int idx, List<Integer> ds, int n, int[] arr) {
+            if (idx == n) {
+                for (int num : ds) {
+                    System.out.print(num + " ");
+                }
+                if (ds.size() == 0) {
+                    System.out.println("{ }");
+                }
+                System.out.println();
+                return;
+            }
+            ds.add(arr[idx]);
+            printSubsequeneces(idx + 1, ds, n, arr);
+            ds.remove(ds.size() - 1);
+            printSubsequeneces(idx + 1, ds, n, arr);
+        }
+    }
+
+// ALL SUBSEQUENCES WITH SUM K
+    public static void printSubsequeneces(int idx, List<Integer> ds, int k, int sum, int n, int[] arr) {
+            if (idx == n) {
+                if (sum == k) {
+                    for (int num : ds) {
+                        System.out.print(num + " ");
+                    }
+                    // if (ds.size() == 0) {
+                    // System.out.println("{ }");
+                    // }
+                    System.out.println();
+                }
+                return;
+            }
+            ds.add(arr[idx]);
+            sum += arr[idx];
+
+            printSubsequeneces(idx + 1, ds, k, sum, n, arr);
+
+            ds.remove(ds.size() - 1);
+            sum -= arr[idx];
+
+            printSubsequeneces(idx + 1, ds, k, sum, n, arr);
+        }
+
+// ANY ONE SUBSEQUENCE WITH SUM K
+    public static boolean printSubsequeneces(int idx, List<Integer> ds, int k, int sum, int n, int[] arr) {
+            if (idx == n) {
+                if (sum == k) {
+                    for (int num : ds) {
+                        System.out.print(num + " ");
+                    }
+                    // if (ds.size() == 0) {
+                    // System.out.println("{ }");
+                    // }
+                    // System.out.println();
+                    return true;
+                }
+                return false;
+            }
+            ds.add(arr[idx]);
+            sum += arr[idx];
+
+            if (printSubsequeneces(idx + 1, ds, k, sum, n, arr) == true)
+                return true;
+
+            ds.remove(ds.size() - 1);
+            sum -= arr[idx];
+
+            if (printSubsequeneces(idx + 1, ds, k, sum, n, arr) == true)
+                return true;
+
+            return false;
+        }
+
+// TOTAL COUNT OF SUBSEQUENCES WITH SUM K
+    public static int printSubsequeneces(int idx, List<Integer> ds, int k, int sum, int n, int[] arr) {
+            if (idx == n) {
+                if (sum == k) {
+                    return 1;
+                }
+                return 0;
+            }
+            ds.add(arr[idx]);
+            sum += arr[idx];
+
+            int l = printSubsequeneces(idx + 1, ds, k, sum, n, arr);
+
+            ds.remove(ds.size() - 1);
+            sum -= arr[idx];
+
+            int r = printSubsequeneces(idx + 1, ds, k, sum, n, arr);
+
+            return r + l;
+        }
+
+// COMBINAITION SUM:
+    class Solution {
+        public List<List<Integer>> combinationSum(int[] candidates, int target) {
+            List<List<Integer>> ans = new ArrayList<>();
+            List<Integer> ds = new ArrayList<>();
+            findCombinations(0, target, ds, candidates, ans);
+            return ans;
+        }
+
+        public void findCombinations(int idx, int target, List<Integer> ds, int arr[], List<List<Integer>> ans) {
+            if(idx == arr.length) {
+                if(target == 0) {
+                    ans.add(new ArrayList<>(ds));
+                }
+                return;
+            }
+            if(arr[idx] <= target) {
+                ds.add(arr[idx]);
+                findCombinations(idx, target - arr[idx], ds, arr, ans);
+                ds.remove(ds.size() - 1);
+            }
+            findCombinations(idx + 1, target, ds, arr, ans);
+        }
+    }
+
+// COMBINAITION SUM 2:
+    class Solution {
+        public List<List<Integer>> combinationSum2(int[] candidates, int target) {
+            List<List<Integer>> ans = new ArrayList<>();
+            List<Integer> ds = new ArrayList<>();
+            Arrays.sort(candidates);
+            findcombinationSum(0, target, ds, candidates, ans);
+            return ans;
+        }
+
+        public void findcombinationSum(int idx, int target, List<Integer> ds, int arr[], List<List<Integer>> ans) {
+            if(target == 0) {
+                ans.add(new ArrayList<>(ds));
+                return;
+            }
+            
+            for(int i = idx; i < arr.length; i++) {
+                // i > idx --> always checks from the 2nd/next iteration
+                if(i > idx && arr[i] == arr[i-1]) continue;
+                if(arr[i] > target) break;
+
+                ds.add(arr[i]);
+                findcombinationSum(i+1, target - arr[i], ds, arr, ans);
+                ds.remove(ds.size() - 1);
+            }
+        }
+    }
+
+// SUBSET SUM:
+    class Solution {
+        public ArrayList<Integer> subsetSums(int[] arr) {
+            ArrayList<Integer> ans = new ArrayList<>();
+            findSubsetSum(0, arr, 0, ans);
+            //Arrays.sort(ans);
+            return ans;
+        }
+        
+        public void findSubsetSum(int idx, int arr[], int sum, ArrayList<Integer> ans) {
+            if(idx == arr.length) {
+                ans.add(sum);
+                return;
+            }
+            findSubsetSum(idx+1, arr, sum+arr[idx], ans);
+            findSubsetSum(idx+1, arr, sum, ans);
+        }
+    }
+
+// SUBSET SUM 2:
+    class Solution {
+        public List<List<Integer>> subsetsWithDup(int[] nums) {
+            List<List<Integer>> ans = new ArrayList<>();
+            Arrays.sort(nums);
+            findSubsets(0, new ArrayList<>(), nums, ans);
+            return ans;
+        }
+
+        public void findSubsets(int idx, ArrayList<Integer> ds, int arr[], List<List<Integer>> ans) {
+            ans.add(new ArrayList<>(ds));
+            for(int i = idx; i < arr.length; i++) {
+                if(i > idx && arr[i] == arr[i-1])   continue;
+
+                ds.add(arr[i]);
+                findSubsets(i+1, ds, arr, ans);
+                ds.remove(ds.size() - 1);
+            }
+        }
+    }
+
+// PERMUTATIONS:
+    //Approach-1:
+        class Solution {
+            public List<List<Integer>> permute(int[] nums) {
+                List<List<Integer>> ans = new ArrayList<>();
+                boolean freq[] = new boolean[nums.length];
+                findPermutes(nums, new ArrayList<>(), freq, ans);
+                return ans;
+            }
+
+            public void findPermutes(int arr[], List<Integer> ds, boolean freq[], List<List<Integer>> ans) {
+                if(ds.size() == arr.length) {
+                    ans.add(new ArrayList<>(ds));
+                    return;
+                }
+                for(int i = 0; i < arr.length; i++) {
+                    if(!freq[i]) {
+                        freq[i] = true;
+                        ds.add(arr[i]);
+                        findPermutes(arr, ds, freq, ans);
+                        ds.remove(ds.size()-1);
+                        freq[i] = false;
+                    }
+                }
+            }
+        }
+    
+    //Approach-2:
+        class Solution {
+        public List<List<Integer>> permute(int[] nums) {
+            List<List<Integer>> ans = new ArrayList<>();
+            findPermutes(0, nums, ans);
+            return ans;
+        }
+
+        public void findPermutes(int idx, int arr[], List<List<Integer>> ans) {
+            if(idx == arr.length) {
+                List<Integer> ds = new ArrayList<>();
+                for(int i = 0; i < arr.length; i++) {
+                    ds.add(arr[i]);
+                }
+                ans.add(new ArrayList<>(ds));
+                return;
+            }
+            for(int i = idx; i < arr.length; i++) {
+                swap(i, idx, arr);
+                findPermutes(idx+1, arr, ans);
+                swap(i, idx, arr);
+            }
+        }
+        public void swap(int i, int idx, int []arr) {
+            int temp = arr[i];
+            arr[i] = arr[idx];
+            arr[idx] = temp;
+        }
+        }
+
+// 
+
+//
+
+//
+
+//
+
+//

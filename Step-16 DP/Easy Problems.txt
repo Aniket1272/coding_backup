@@ -1,0 +1,299 @@
+// NTH FIBONACCI:
+    // NTH FIBONACCI:(RECURSION)
+        int fibo(int n){
+            if(n <= 1)  return n;
+            return fibo(n-1) + fibo(n-2);        
+        }
+
+    // NTH FIBONACCI:(MEMOIZATION)
+        int fibo(int n, vector<int> &dp){
+            if(n <= 1)  return n;
+
+            //if already computed value
+            if(dp[n] != -1) return dp[n];
+            
+            //computing new values
+            return dp[n] = fibo(n-1, dp) + fibo(n-2, dp);        
+        }
+
+        int main(){
+            int n;
+            vector<int> arr;
+            cin >> n;
+            for(int i = 0; i < n; i++){
+                int j = 0;
+                cin >> j;
+                arr.push_back(j);
+            }
+            //Always make vector of n+1 size
+            vector<int> dp(n+1, -1);
+            int ans = fibo(n, dp);
+            cout << ans << endl;
+            for(auto it : dp)
+                cout << it << " ";
+            return 0;
+        }
+
+    // NTH FIBONACCI:(TABULATION)
+        int fibo(int n, vector<int> &dp){
+            dp[0] = 0, dp[1] = 1;
+            for(int i = 2; i <= n; i++){
+                dp[i] = dp[i-1] + dp[i-2];
+            }
+            return dp[n];       
+        }
+
+    // NTH FIBONACCI:(TABULATION + SPACE OPTIMIZED)
+        int fibo(int n){
+            int prev2 = 0, prev = 1;
+            for(int i = 2; i <= n; i++){
+                int curi = prev + prev2;
+                prev2 = prev;
+                prev = curi;
+            }
+            return prev;       
+        }
+
+// GFG: FIBONACCI
+    #include <bits/stdc++.h>
+    using namespace std;
+    //FOR HANDLING LARGE VALUES:
+    const long long MOD = 1000000007;
+
+    class Solution {
+    public:
+        
+        long long int fibo(vector<long long int> &dp, int n){
+            if(n <= 1)  return n;
+            
+            if(dp[n] != -1) return dp[n];
+            
+            return dp[n] = (fibo(dp, n - 1) + fibo(dp, n - 2)) % MOD;
+        }
+    
+        long long int topDown(int n) {
+            // code here
+            vector<long long int> dp(n+1, -1);
+            return fibo(dp, n);
+            
+        }
+        long long int bottomUp(int n) {
+            // code here
+            long long int prev2 = 0, prev = 1;
+            for(int i = 2; i <= n; i++){
+                long long int curri = (prev2 + prev) % MOD;
+                prev2 = prev;
+                prev = curri;
+            }
+            return prev;
+        }
+    };
+
+    //{ Driver Code Starts.
+
+    int main() {
+        int t;
+        cin >> t;
+        while (t--) {
+            int n;
+            cin >> n;
+            Solution obj;
+            long long int topDownans = obj.topDown(n);
+            long long int bottomUpans = obj.bottomUp(n);
+            if (topDownans != bottomUpans) cout << -1 << "\n";
+            cout << topDownans << "\n";
+        }
+    }
+    // } Driver Code Ends
+
+// CLIMBING STAIRS:
+    //RECURSION: (TLE)
+        int climbStairs(int n) {
+                if(n == 0)  return 1;
+                if(n == 1)  return 1;
+
+                int left = climbStairs(n-1);
+                int right = climbStairs(n-2);
+
+                return left + right;
+            }
+
+    // MEMOIZATION:
+        int f(int ind, vector<int> &dp, int n){
+            if(n <= 1)    return 1;
+            if(dp[n] != -1)   return dp[n];
+
+            return dp[n] = f(ind+1, dp, n-1) + f(ind+1, dp, n-2);
+        }
+
+        int climbStairs(int n) {
+            vector<int> dp(n+1,-1);
+            return f(0, dp, n);
+        }
+
+    // TABULATION:
+        int f(int ind, vector<int> &dp, int n){
+            dp[0] = 1;
+            dp[1] = 1;
+            for(int i = 2; i <= n; i++){
+                dp[i] = dp[i-1] + dp[i-2];
+            }
+            return dp[n];
+        }
+
+        int climbStairs(int n) {
+            vector<int> dp(n+1,-1);
+            return f(0, dp, n);
+        }    
+
+    // TABULATION-2:(SPACE OPTIMIZED)   
+        int climbStairs(int n) {
+            int prev2 = 1;
+            int prev = 1;
+            for(int i = 2; i <= n; i++){
+                int curi = prev2 + prev;
+                prev2 = prev;            
+                prev = curi;
+            }
+            return prev;    
+        }
+
+// FROG JUMP:
+    // RECURSION
+        int frogJump(int ind, vector<int> &height){
+            if(ind == 0)  return 0;
+            
+            int left = frogJump(ind-1, height) + abs(height[ind] - height[ind-1]);
+            int right = INT_MAX;
+            if(ind > 1)
+                right = frogJump(ind-2, height) + abs(height[ind] - height[ind-2]);
+
+            return min(left,right);    
+        }
+        //Function calling
+        int ans = frogJump(n-1,arr);
+
+    // MEMOIZATION:
+        int frogJump(int ind, vector<int> &height, vector<int> &dp){
+            if(ind == 0)  return 0;
+            
+            if(dp[ind] != -1) return dp[ind];
+
+            int left = frogJump(ind-1, height, dp) + abs(height[ind] - height[ind-1]);
+            int right = INT_MAX;
+            //we can jump 2 steps, if we have > 1 steps 
+            if(ind > 1)
+                right = frogJump(ind-2, height, dp) + abs(height[ind] - height[ind-2]);
+
+            return dp[ind] = min(left,right);    
+        }
+
+    // TABULATION:
+    int minimumEnergy(vector<int>& height, int n) {
+            // Code here
+            vector<int> dp(n+1, 0);
+            dp[0] = 0;
+            
+            for(int i = 1; i < n; i++)
+            {
+                int fs = dp[i-1] + abs(height[i] - height[i-1]);
+                int ss = INT_MAX;
+            
+                if(i > 1)     
+                    ss = dp[i-2] + abs(height[i] - height[i-2]);
+                    
+                dp[i] = min(fs, ss);    
+            }
+            
+            return dp[n-1];    
+        }
+
+
+ //TABULATION(SPACE OPTIMIZED):
+ int minimumEnergy(vector<int>& height, int n) {
+        // Code here
+        int prev2 = 0;
+        int prev = 0;
+        
+        for(int i = 1; i < n; i++)
+        {
+            int fs = prev + abs(height[i] - height[i-1]);
+            int ss = INT_MAX;
+        
+            if(i > 1)     
+                ss = prev2 + abs(height[i] - height[i-2]);
+                
+            int curri = min(fs, ss);  
+            prev2 = prev;
+            prev = curri;
+        } 
+        return prev;    
+    }   
+
+// FROG JUMP WITH K-STEPS:
+    // RECURSION
+        int f(int ind, vector<int> &arr, int &k){
+            if(ind == 0)    return 0;
+            
+            int minSteps = INT_MAX;
+            for(int j = 1; j <= k; j++){
+                if(ind - j >= 0){
+                    int jumps = f(ind-j, arr, k) + abs(arr[ind] - arr[ind-j]);
+                    minSteps = min(minSteps, jumps);
+                }
+            }
+            return minSteps;
+        }
+    
+        int minimizeCost(vector<int>& arr, int& k) {
+            // Code here
+            int n = arr.size();
+            return f(n-1, arr, k);//index starts from 0, so last index will be n-1
+        }
+
+    // MEMOIZATION
+        int f(int n, vector<int> &arr, vector<int> &dp, int &k){
+                if(n == 0)    return 0;
+                if(dp[n] != -1) return dp[n];
+                int minSteps = INT_MAX;
+                for(int j = 1; j <= k; j++){
+                    if(n - j >= 0){
+                        int jumps = f(n-j, arr, dp, k) + abs(arr[n] - arr[n-j]);
+                        minSteps = min(minSteps, jumps);
+                    }
+                }
+                return dp[n] = minSteps;
+            }
+        
+            int minimizeCost(vector<int>& arr, int& k) {
+                // Code here
+                int n = arr.size();
+                vector<int> dp(n+1, -1);
+                return f(n-1, arr, dp, k);//index starts from 0, so last index will be n-1
+                                            (for this case only)
+            }
+
+    // TABULATION
+        int f(int n, vector<int> &arr, vector<int> &dp, int &k){
+                dp[0] = 0;
+                for(int i = 1; i < n; i++){
+                    int minSteps = INT_MAX;
+                    
+                    for(int j = 1; j <= k; j++){
+                        if(i - j >= 0){
+                            int jumps = dp[i-j] + abs(arr[i] - arr[i-j]);
+                            minSteps = min(minSteps, jumps);
+                        }
+                    }
+                    dp[i] = minSteps;
+                }
+                return dp[n-1];
+            }
+        
+            int minimizeCost(vector<int>& arr, int& k) {
+                // Code here
+                int n = arr.size();
+                vector<int> dp(n+1, -1);
+                return f(n, arr, dp, k);//index starts from 0, so last index will be n-1
+                                            (for n size vector only not in this case)
+            }    

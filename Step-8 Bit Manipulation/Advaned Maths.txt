@@ -1,0 +1,167 @@
+//ALL DIVISORS: (SORTED ORDER)
+void print_divisors(int n) {
+        // Code here.
+        set<int>st;
+        for(int i = 1; i*i <= n; i++){
+            if(n % i == 0){
+                st.insert(i);
+                
+                if(n / i != i)
+                    st.insert(n/i);
+            }
+        }
+        for(auto it : st){
+            cout << it <<" ";
+        }
+    }
+
+ //PRIME FACTORS OF A NUMBER:
+ //BRUTE FORCE:
+ //CHECK IF THE NUMBER IS PRIME OR NOT
+ bool isPrime(int n){
+    int cnt = 0;
+    for(int i = 1; i*i <= n; i++){
+        if(n % i == 0){
+            cnt++;
+            if(n / i != i)
+                cnt++;
+        }
+        if(cnt > 2) return false;
+    }
+    if(cnt == 2)    return true;
+    else return false;
+}
+
+vector<int> primeFactors(int n){
+    vector<int> ans;
+    for(int i = 1; i*i <= n; i++){
+        if(n % i == 0){
+            if(isPrime(i))
+                ans.push_back(i);
+
+            if(n / i != i){
+                if(isPrime(n/i))
+                    ans.push_back(n/i);
+            }
+        }   
+    }
+    return ans;
+}   
+
+//BETTER:
+vector<int> primeFactors(int n){
+    vector<int> ans;
+    for(int i = 2; i <= n; i++){
+        if(n % i == 0)
+            ans.push_back(i);
+
+        while(n % i == 0)
+            n = n/i;
+    }   
+    return ans;
+}
+
+//OPTIMAL:
+vector<int> primeFactors(int n){
+    vector<int> ans;
+    for(int i = 2; i*i <= n; i++){
+        if(n % i == 0)
+            ans.push_back(i);
+
+        while(n % i == 0)
+            n = n/i;
+    }
+    if(n != 1)  ans.push_back(n);   
+    return ans;
+}
+
+//COUNT PRIMES: SEIVE OF ERATOSTHENES:
+int countPrimes(int n) {
+        int cnt = 0;
+        int prime[n+1];//black box
+        for(int i = 2; i < n; i++)
+            prime[i] = 1;
+
+        for(int i = 2; i*i < n; i++){
+            if(prime[i] == 1){
+                //making prime no's multipler as 0 in black box
+                for(int j = i*i; j <= n; j += i)
+                    prime[j] = 0;
+            }
+        }
+        for(int i = 2; i < n; i++){
+            if(prime[i] == 1)
+                cnt++; //WE CAN PRINT THOSE HERE
+        }
+        return cnt;    
+}
+
+//POW(X,N):
+double myPow(double x, int n) {
+        long m = n;
+        int flag = 0;
+        //FOR -ve POWERS
+        if(m < 0){
+            m *= -1;
+            flag = 1;
+        } 
+        double ans = 1;
+        while(m > 0){
+            if(m % 2 == 1){
+                ans *= x;
+                m -= 1;
+            }
+            else{
+                m /= 2;
+                x *= x;
+            }
+        }
+        if(flag == 1)
+            ans = 1.0 / ans;
+
+        return ans;        
+}
+
+
+//PRIME FACTORIZATION:
+//BRUTE FORCE:
+vector<int> primeFactorization(int n){
+    vector<int> res;
+    for(int i = 2; i*i < n; i++){
+        if(n % i == 0){
+
+            while(n % i == 0){
+                res.push_back(i);
+                n = n / i;
+            }   
+        }
+    }
+    if(n != 1)
+            res.push_back(n);
+    return res;
+}
+
+//OPTIMAL: USING SEIVE ERATOSTHENES:
+vector<int> findPrimeFactors(int n){
+    vector<int> ans;
+    int spf[n+1];
+    for(int i = 2; i <= n; i++)
+        spf[i] = i;
+    //precomputation
+    for(int i = 2; i*i <= n; i++){
+        if(spf[i] == i){
+            for(int j = i*i; j <= n; j += i){
+                if(spf[j] == j)
+                    spf[j] = i;
+            }
+        }
+    }
+    while(n != 1){
+        ans.push_back(spf[n]);
+        n = n / spf[n];
+    }   
+    return ans;
+}
+
+
+
